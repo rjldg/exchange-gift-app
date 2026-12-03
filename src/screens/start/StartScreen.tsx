@@ -63,7 +63,8 @@ export function StartScreen({
       addList(parsed);
       return;
     }
-    const check = checkNewName(inputValue, players);
+    // Stray commas ("Ana," or just ",") are separators, never part of a name.
+    const check = checkNewName(parsed[0] ?? '', players);
     if (!check.ok) {
       setFeedback({ text: check.reason, isError: true });
       return;

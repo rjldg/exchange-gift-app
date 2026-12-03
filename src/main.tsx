@@ -13,9 +13,12 @@ import './motion/transitions.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { warmLookFonts } from './looks/fonts';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+void warmLookFonts(document.fonts);

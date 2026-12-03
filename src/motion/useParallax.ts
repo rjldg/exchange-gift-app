@@ -11,6 +11,9 @@ export function useParallax(stageRef: RefObject<HTMLElement | null>, enabled: bo
     let frame = 0;
     let px = '0';
     let py = '0';
+    // Only the backdrop reads these, so setting them there spares the wheels a restyle every frame.
+    // Looked up each time because the backdrop remounts when the look changes.
+    const target = () => stage.querySelector<HTMLElement>('.backdrop') ?? stage;
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
@@ -19,15 +22,15 @@ export function useParallax(stageRef: RefObject<HTMLElement | null>, enabled: bo
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        stage.style.setProperty('--px', px);
-        stage.style.setProperty('--py', py);
+        target().style.setProperty('--px', px);
+        target().style.setProperty('--py', py);
       });
     };
     const onLeave = () => {
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
-      stage.style.setProperty('--px', '0');
-      stage.style.setProperty('--py', '0');
+      target().style.setProperty('--px', '0');
+      target().style.setProperty('--py', '0');
     };
 
     stage.addEventListener('pointermove', onMove);
@@ -36,8 +39,8 @@ export function useParallax(stageRef: RefObject<HTMLElement | null>, enabled: bo
       stage.removeEventListener('pointermove', onMove);
       stage.removeEventListener('pointerleave', onLeave);
       if (frame) window.cancelAnimationFrame(frame);
-      stage.style.removeProperty('--px');
-      stage.style.removeProperty('--py');
+      target().style.removeProperty('--px');
+      target().style.removeProperty('--py');
     };
   }, [stageRef, enabled]);
 }

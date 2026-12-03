@@ -235,6 +235,23 @@ describe('GameScreen', () => {
       expect(onAction).toHaveBeenCalledTimes(1);
     });
 
+    it('Space during a spin presses no focused button', async () => {
+      const user = userEvent.setup();
+      const { onAction, onToggleMute } = renderGame(createGame('Party', P3), { random: sequence(0), spinDurationMs: 400 });
+      screen.getByRole('button', { name: 'Mute sound' }).focus();
+      await user.keyboard(' ');
+      await user.keyboard(' ');
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1), { timeout: 1500 });
+      expect(onToggleMute).not.toHaveBeenCalled();
+    });
+
+    it('a held key does not repeat the action', () => {
+      const { onAction } = renderGame(stealWindow());
+      fireEvent.keyDown(window, { key: ' ', repeat: true });
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
     it('U undoes, M mutes', () => {
       const { onUndo, onToggleMute } = renderGame(createGame('Party', P3), { canUndo: true });
       press('u');

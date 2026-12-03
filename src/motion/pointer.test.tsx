@@ -15,6 +15,7 @@ function Stage({ parallax, sparkles }: { parallax: boolean; sparkles: boolean })
   useSparkles(ref, COLORS, sparkles);
   return (
     <div data-testid="stage" ref={ref}>
+      <div className="backdrop" data-testid="backdrop" />
       <div data-testid="empty" />
       <button type="button">Go</button>
       <p>Words</p>
@@ -27,20 +28,23 @@ describe('mouse-follow', () => {
   it('follows the mouse only', async () => {
     render(<Stage parallax sparkles={false} />);
     const stage = screen.getByTestId('stage');
+    const backdrop = screen.getByTestId('backdrop');
     fireEvent.pointerMove(stage, { pointerType: 'touch', clientX: 10, clientY: 10 });
     await new Promise((r) => setTimeout(r, 40));
-    expect(stage.style.getPropertyValue('--px')).toBe('');
+    expect(backdrop.style.getPropertyValue('--px')).toBe('');
 
     fireEvent.pointerMove(stage, {
       pointerType: 'mouse',
       clientX: window.innerWidth * 0.75,
       clientY: window.innerHeight * 0.25,
     });
-    await waitFor(() => expect(stage.style.getPropertyValue('--px')).toBe('0.500'));
-    expect(stage.style.getPropertyValue('--py')).toBe('-0.500');
+    await waitFor(() => expect(backdrop.style.getPropertyValue('--px')).toBe('0.500'));
+    expect(backdrop.style.getPropertyValue('--py')).toBe('-0.500');
+    // Only the backdrop restyles; the stage (and the wheels inside it) are left alone.
+    expect(stage.style.getPropertyValue('--px')).toBe('');
 
     fireEvent.pointerLeave(stage);
-    expect(stage.style.getPropertyValue('--px')).toBe('0');
+    expect(backdrop.style.getPropertyValue('--px')).toBe('0');
   });
 
   it('does nothing when switched off', async () => {

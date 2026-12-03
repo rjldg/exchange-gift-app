@@ -21,10 +21,17 @@ export function createFrameMonitor({
   let startedAt = 0;
   let sampleStart: number | null = null;
   let frames = 0;
+  let lastFrame = 0;
 
   const tick = () => {
     pending = null;
     const t = now();
+    // A long gap means the tab was hidden or the window covered, not a slow device: start the sample again.
+    if (sampleStart !== null && t - lastFrame > 250) {
+      sampleStart = t;
+      frames = 0;
+    }
+    lastFrame = t;
     if (t - startedAt < 500) {
       pending = raf(tick);
       return;

@@ -385,8 +385,9 @@
   }
 }
 
+/* On phones only the body shakes: shaking its parent would move the fixed STOLEN! overlay inside it. */
 .stage--alarm .canvas,
-.stage--alarm .game-phone {
+.stage--alarm .game-phone-body {
   animation: bd-shake 0.45s ease-in-out 2;
 }
 
@@ -462,7 +463,7 @@
 }
 
 :root[data-motion='reduced'] .stage--alarm .canvas,
-:root[data-motion='reduced'] .stage--alarm .game-phone {
+:root[data-motion='reduced'] .stage--alarm .game-phone-body {
   animation: none;
 }
 

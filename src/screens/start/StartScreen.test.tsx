@@ -73,6 +73,16 @@ describe('StartScreen', () => {
     expect(screen.getByText('Added 2.')).toBeInTheDocument();
   });
 
+  it('a trailing comma is not part of the name', async () => {
+    const user = userEvent.setup();
+    renderStart({ initialPlayers: ['Ben', 'Carla'] });
+    await user.type(screen.getByLabelText('Add a player'), 'Ana,{Enter}');
+    expect(screen.getByRole('button', { name: 'Remove Ana' })).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Add a player'), ',{Enter}');
+    expect(screen.getByText('Type a name first.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove ,' })).not.toBeInTheDocument();
+  });
+
   it('pasted comma list without line breaks', async () => {
     const user = userEvent.setup();
     renderStart({ initialPlayers: ['Ana', 'Ben'] });

@@ -214,11 +214,13 @@ export function GameScreen({
       const command = commandForKey(e);
       // Fullscreen belongs to the App, so F works on every screen.
       if (command === null || command === 'fullscreen' || isTypingTarget(e.target)) return;
-      if (blockedRef.current || spinningRef.current) return;
       if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+      // From here the key belongs to the game, so the focused button never also gets it,
+      // even when the shortcut itself has to wait (mid-spin) or the key is held down.
       e.preventDefault();
       e.stopPropagation();
       handled.add(e.key);
+      if (e.repeat || blockedRef.current || spinningRef.current) return;
       runShortcutRef.current(command);
     };
     const onKeyUp = (e: KeyboardEvent) => {
