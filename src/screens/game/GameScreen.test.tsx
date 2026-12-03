@@ -167,6 +167,18 @@ describe('GameScreen', () => {
     expect(sound.stolen).toHaveBeenCalledTimes(1);
   });
 
+  it('menu changes the look mid-game', async () => {
+    const user = userEvent.setup();
+    const onLookChange = vi.fn();
+    renderGame(createGame('Party', P3), { onLookChange });
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Change look' }));
+    expect(screen.getByRole('dialog', { name: 'Change look' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Winter Night Lights' }));
+    expect(onLookChange).toHaveBeenCalledWith('winter');
+    expect(screen.queryByRole('dialog', { name: 'Change look' })).not.toBeInTheDocument();
+  });
+
   it("gift landing bursts confetti in the look's colours", async () => {
     vi.mocked(burst).mockClear();
     const user = userEvent.setup();

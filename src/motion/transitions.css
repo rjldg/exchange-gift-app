@@ -65,3 +65,9 @@
 :root[data-motion='reduced'] .stolen-stamp {
   animation-name: tr-fade;
 }
+
+/* Changing the look cross-fades the whole page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}

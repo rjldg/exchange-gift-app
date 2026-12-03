@@ -5,7 +5,8 @@ import { randomIndex, type RandomIndex } from '../../game/random';
 import type { Action, GameState } from '../../game/types';
 import { Backdrop } from '../../looks/Backdrop';
 import { useLook } from '../../looks/LookContext';
-import { displayName } from '../../looks/looks';
+import { LookDialog } from '../../looks/LookPicker';
+import { displayName, type LookId } from '../../looks/looks';
 import { useStageMotion } from '../../motion/useStageMotion';
 import { useMotionMode } from '../../motion/MotionMode';
 import { useParallax } from '../../motion/useParallax';
@@ -33,6 +34,7 @@ export interface GameScreenProps {
   onUndo: () => void;
   onToggleMute: () => void;
   onRestart: () => void;
+  onLookChange?: (id: LookId) => void;
 }
 
 interface ActiveSpin {
@@ -51,6 +53,7 @@ export function GameScreen({
   onUndo,
   onToggleMute,
   onRestart,
+  onLookChange,
 }: GameScreenProps) {
   const layout = useLayout();
   const look = useLook();
@@ -62,6 +65,7 @@ export function GameScreen({
   const [stealOffSpinning, setStealOffSpinning] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [addPlayerOpen, setAddPlayerOpen] = useState(false);
+  const [lookOpen, setLookOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [dismissedStolenFor, setDismissedStolenFor] = useState<GameState | null>(null);
 
@@ -317,6 +321,7 @@ export function GameScreen({
             onToggleMute={onToggleMute}
             onOpenAddPlayer={() => setAddPlayerOpen(true)}
             onRestart={onRestart}
+            onOpenLook={onLookChange ? () => setLookOpen(true) : undefined}
           />
 
           {toast && (
@@ -369,6 +374,7 @@ export function GameScreen({
               onToggleMute={onToggleMute}
               onOpenAddPlayer={() => setAddPlayerOpen(true)}
               onRestart={onRestart}
+              onOpenLook={onLookChange ? () => setLookOpen(true) : undefined}
             />
           </div>
 
@@ -463,6 +469,8 @@ export function GameScreen({
           )}
         </div>
       )}
+
+      {lookOpen && onLookChange && <LookDialog onChange={onLookChange} onClose={() => setLookOpen(false)} />}
 
       {addPlayerOpen && (
         <AddPlayerDialog

@@ -9,6 +9,7 @@ export interface CornerControlsProps {
   onToggleMute: () => void;
   onOpenAddPlayer: () => void;
   onRestart: () => void;
+  onOpenLook?: () => void;
 }
 
 export function CornerControls({
@@ -19,6 +20,7 @@ export function CornerControls({
   onToggleMute,
   onOpenAddPlayer,
   onRestart,
+  onOpenLook,
 }: CornerControlsProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
@@ -152,6 +154,20 @@ export function CornerControls({
             >
               Add player
             </button>
+            {onOpenLook && (
+              // Stays enabled while a wheel spins: changing the look never touches the game.
+              <button
+                type="button"
+                role="menuitem"
+                className="corner-menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenLook();
+                }}
+              >
+                Change look
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"

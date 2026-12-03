@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { DEFAULT_TITLE, createGame } from './game/engine';
 import { canUndo, record, startHistory, undo, type History } from './game/history';
 import { SAMPLE_NAMES } from './game/names';
@@ -10,6 +11,7 @@ import {
   loadMuted,
   loadSetup,
   saveGame,
+  saveLook,
   saveMuted,
   saveSetup,
   type SetupDraft,
@@ -105,7 +107,7 @@ export default function App({
   const [muted, setMuted] = useState<boolean>(initial.muted);
   const [notice, setNotice] = useState<string | null>(initial.notice);
   const [fatalError, setFatalError] = useState<string | null>(null);
-  const [lookId] = useState<LookId>(() => loadLook(storage));
+  const [lookId, setLookId] = useState<LookId>(() => loadLook(storage));
 
   // Set before the browser paints, so a saved look never flashes the default first.
   useLayoutEffect(() => {
@@ -183,6 +185,16 @@ export default function App({
     });
   }
 
+  // Saving can fail in a private window; the look still changes for this visit.
+  function handleLookChange(id: LookId) {
+    saveLook(storage, id);
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => flushSync(() => setLookId(id)));
+    } else {
+      setLookId(id);
+    }
+  }
+
   function handleRestartOrNewGame() {
     if (history) {
       const draft: SetupDraft = {
@@ -242,6 +254,7 @@ export default function App({
                     onUndo={handleUndo}
                     onToggleMute={handleToggleMute}
                     onRestart={handleRestartOrNewGame}
+                    onLookChange={handleLookChange}
                   />
                 )
               ) : (
@@ -253,6 +266,7 @@ export default function App({
                   onDraftChange={handleDraftChange}
                   onStart={handleStart}
                   onResume={handleResume}
+                  onLookChange={handleLookChange}
                 />
               )}
             </div>

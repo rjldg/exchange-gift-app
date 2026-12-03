@@ -4,6 +4,8 @@ import { addNames, checkNewName, parseNameList } from '../../game/names';
 import type { SetupDraft } from '../../game/persistence';
 import { Backdrop } from '../../looks/Backdrop';
 import { useLook } from '../../looks/LookContext';
+import { LookPicker } from '../../looks/LookPicker';
+import type { LookId } from '../../looks/looks';
 import { useMotionMode } from '../../motion/MotionMode';
 import { useParallax } from '../../motion/useParallax';
 import { useSparkles } from '../../motion/useSparkles';
@@ -18,6 +20,7 @@ export interface StartScreenProps {
   onDraftChange: (draft: SetupDraft) => void;
   onStart: (title: string, players: string[]) => void;
   onResume: () => void;
+  onLookChange?: (id: LookId) => void;
 }
 
 export function StartScreen({
@@ -25,6 +28,7 @@ export function StartScreen({
   initialPlayers,
   canResume,
   notice,
+  onLookChange,
   onDraftChange,
   onStart,
   onResume,
@@ -207,6 +211,8 @@ export function StartScreen({
             <div className="start-gifts-range">{giftRange}</div>
             <div className="start-gifts-sub">ONE PER PLAYER</div>
             <p className="start-gifts-note">Write these numbers on the gifts before you start.</p>
+
+            {onLookChange && <LookPicker onChange={onLookChange} />}
 
             <div className="start-cta-wrap">
               <button

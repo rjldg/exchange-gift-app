@@ -292,6 +292,50 @@ describe('App full-game flows', () => {
     expect(document.documentElement.dataset.look).toBe('gameshow');
   });
 
+  it('App applies and saves the choice', async () => {
+    const user = userEvent.setup();
+    const s = memoryStorage();
+    const first = render(<App storage={s} spinDurationMs={0} sound={silentSound()} />);
+    await user.click(screen.getByRole('button', { name: 'Cozy Classic' }));
+    expect(document.documentElement.dataset.look).toBe('cozy');
+    expect(s.getItem('gift-exchange:look')).toBe('cozy');
+    first.unmount();
+
+    delete document.documentElement.dataset.look;
+    render(<App storage={s} spinDurationMs={0} sound={silentSound()} />);
+    expect(document.documentElement.dataset.look).toBe('cozy');
+  });
+
+  it('switching look mid-spin keeps the result', async () => {
+    const user = userEvent.setup();
+    const s = memoryStorage();
+    render(<App storage={s} random={sequence(1)} spinDurationMs={1000} sound={silentSound()} />);
+    await setupPlayers(user, ['Ana', 'Ben', 'Carla']);
+    await user.click(screen.getByRole('button', { name: 'START GAME' }));
+
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Change look' }));
+    await user.click(screen.getByRole('button', { name: 'Cozy Classic' }));
+    // Still mid-spin: the look changed before the wheel stopped.
+    expect(document.documentElement.dataset.look).toBe('cozy');
+    expect(screen.queryByText('PICK A GIFT')).not.toBeInTheDocument();
+
+    expect(await screen.findByText('PICK A GIFT', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(document.querySelector('.game-who-name')).toHaveTextContent('Ben');
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByText("WHO'S NEXT?")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  });
+
+  it('blocked storage still switches', async () => {
+    const user = userEvent.setup();
+    render(<App storage={null} spinDurationMs={0} sound={silentSound()} />);
+    await user.click(screen.getByRole('button', { name: 'Winter Night Lights' }));
+    expect(document.documentElement.dataset.look).toBe('winter');
+  });
+
   it('displays all 25 players in a 5-column grid on the end screen', () => {
     const players = Array.from({ length: 25 }, (_, i) => `Player ${i + 1}`);
     const claims = players.map((player, i) => ({

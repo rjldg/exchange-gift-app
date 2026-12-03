@@ -1,0 +1,79 @@
+/* Three swatch cards; sized in em so the start screen and the dialog can each set a font size. */
+.look-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  width: 100%;
+}
+
+.look-picker-head {
+  font-family: var(--font-ui);
+  font-weight: var(--font-ui-weight);
+  letter-spacing: 0.2em;
+  color: var(--kicker);
+  font-size: 0.85em;
+}
+
+.look-picker-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5em;
+}
+
+.look-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.55em 0.35em;
+  border-radius: 0.8em;
+  border: 1px solid rgb(var(--accent-rgb) / 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.look-option:hover {
+  border-color: var(--accent);
+}
+
+.look-option[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--accent);
+}
+
+.look-swatch {
+  display: flex;
+  gap: 0.2em;
+}
+
+.look-swatch-dot {
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.look-option-name {
+  font-size: 0.82em;
+}
+
+.start-gifts .look-picker {
+  font-size: calc(var(--u) * 1.25);
+  margin-top: calc(var(--u) * 0.4);
+}
+
+.look-dialog .look-picker {
+  font-size: 15px;
+}
+
+@media (max-width: 899.98px), (orientation: portrait) {
+  .start-gifts .look-picker {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+}

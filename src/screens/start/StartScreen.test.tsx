@@ -22,6 +22,23 @@ function renderStart(overrides: Partial<Parameters<typeof StartScreen>[0]> = {})
 }
 
 describe('StartScreen', () => {
+  it('start screen lists the three looks', () => {
+    renderStart({ onLookChange: vi.fn() });
+    const options = ['Game Show Stage', 'Cozy Classic', 'Winter Night Lights'].map((name) =>
+      screen.getByRole('button', { name }),
+    );
+    expect(options[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(options[1]).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('start screen picks a look', async () => {
+    const user = userEvent.setup();
+    const onLookChange = vi.fn();
+    renderStart({ onLookChange });
+    await user.click(screen.getByRole('button', { name: 'Cozy Classic' }));
+    expect(onLookChange).toHaveBeenCalledWith('cozy');
+  });
+
   it('shows the default title and 25 sample players', () => {
     renderStart();
     expect(screen.getByLabelText('Game title')).toHaveValue('Exchange Gift');
