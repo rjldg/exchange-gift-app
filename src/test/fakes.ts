@@ -1,3 +1,5 @@
+import type { RandomIndex } from '../game/random';
+
 export function memoryStorage(): Storage {
   const map = new Map<string, string>();
   return {
@@ -38,5 +40,15 @@ export function failingStorage(): Storage {
       err.name = 'QuotaExceededError';
       throw err;
     },
+  };
+}
+
+export function sequence(...indexes: number[]): RandomIndex {
+  let i = 0;
+  return () => {
+    if (i >= indexes.length) {
+      throw new Error('sequence exhausted');
+    }
+    return indexes[i++];
   };
 }
