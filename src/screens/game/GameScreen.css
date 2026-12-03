@@ -281,6 +281,38 @@
   white-space: nowrap;
 }
 
+.claims-ticker {
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+
+.claims-ticker:hover {
+  border-color: var(--accent);
+}
+
+/* The full "WHO HAS WHAT" list scrolls inside its pop-up, never the page. */
+.claims-dialog {
+  width: min(560px, 100%);
+}
+
+.claims-dialog-list {
+  margin: 0;
+  padding: 0 4px 0 1.8em;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.claims-dialog-list li::marker {
+  color: var(--accent);
+}
+
 .claims-prefix {
   color: var(--accent);
   font-weight: 800;

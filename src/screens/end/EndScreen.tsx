@@ -9,6 +9,7 @@ import { useSparkles } from '../../motion/useSparkles';
 import type { SoundEngine } from '../../sound/sound';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { FullscreenButton } from '../../ui/fullscreen';
+import { formatResults } from './results';
 import './EndScreen.css';
 
 export interface EndScreenProps {
@@ -20,6 +21,7 @@ export interface EndScreenProps {
 export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
   const look = useLook();
   const [confirmNewGame, setConfirmNewGame] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const stageRef = useRef<HTMLDivElement | null>(null);
   const { mode } = useMotionMode();
   useParallax(stageRef, mode === 'full');
@@ -37,6 +39,17 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
     () => [...state.claims].sort((a, b) => a.gift - b.gift),
     [state.claims],
   );
+
+  async function handleCopy() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(formatResults(state));
+      setCopyStatus('copied');
+    } catch {
+      // No permission or no API (older browsers, non-secure pages): show the text to copy by hand.
+      setCopyStatus('failed');
+    }
+  }
 
   const colClass =
     sortedClaims.length <= 5
@@ -78,13 +91,37 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
         </section>
 
         <footer className="end-footer">
-          <button
-            type="button"
-            className="btn-red end-new-btn"
-            onClick={() => setConfirmNewGame(true)}
-          >
-            NEW GAME
-          </button>
+          {copyStatus === 'copied' && (
+            <p className="end-copy-status" role="status">
+              Copied! Paste it in your group chat.
+            </p>
+          )}
+          {copyStatus === 'failed' && (
+            <div className="end-copy-fallback">
+              <p className="end-copy-status" role="status">
+                Couldn&apos;t copy automatically. Select the text and copy it.
+              </p>
+              <textarea
+                className="end-copy-text"
+                readOnly
+                aria-label="Results text"
+                value={formatResults(state)}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            </div>
+          )}
+          <div className="end-actions">
+            <button type="button" className="btn-ghost end-copy-btn" onClick={() => void handleCopy()}>
+              COPY RESULTS
+            </button>
+            <button
+              type="button"
+              className="btn-red end-new-btn"
+              onClick={() => setConfirmNewGame(true)}
+            >
+              NEW GAME
+            </button>
+          </div>
         </footer>
       </div>
 

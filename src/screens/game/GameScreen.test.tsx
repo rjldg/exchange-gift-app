@@ -371,6 +371,24 @@ describe('GameScreen', () => {
     expect(onRestart).toHaveBeenCalledTimes(1);
   });
 
+  it('ticker opens the full list', async () => {
+    const user = userEvent.setup();
+    const P9 = ['Ana', 'Ben', 'Carla', 'Dan', 'Ella', 'Felix', 'Gabby', 'Hannah', 'Ivan'];
+    const rounds: Action[] = P9.slice(0, 8).flatMap((name, i) => [
+      { type: 'nameLanded', name },
+      { type: 'giftLanded', gift: i + 1 },
+      { type: 'noSteal' },
+    ]);
+    renderGame(play(createGame('Party', P9), ...rounds));
+    await user.click(screen.getByRole('button', { name: 'Show all claimed gifts' }));
+    const dialog = screen.getByRole('dialog', { name: 'Who has what' });
+    expect(dialog).toHaveTextContent('WHO HAS WHAT (8)');
+    expect(dialog.querySelectorAll('li')).toHaveLength(8);
+    expect(dialog).toHaveTextContent('Ana #1');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Who has what' })).not.toBeInTheDocument();
+  });
+
   it('ticker shows claims with steal notes', () => {
     const state = play(
       createGame('Party', P3),
