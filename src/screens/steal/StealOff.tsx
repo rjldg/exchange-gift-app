@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RandomIndex } from '../../game/random';
 import { useLook } from '../../looks/LookContext';
 import { displayName } from '../../looks/looks';
@@ -15,6 +15,8 @@ export interface StealOffProps {
   onLanded: (winner: string) => void;
   onSpinningChange?: (spinning: boolean) => void;
   onSpinStart?: (durationMs: number) => void;
+  // Each new value spins, exactly as pressing SPIN! does (used by keyboard shortcuts).
+  spinSignal?: number;
 }
 
 export function StealOff({
@@ -26,6 +28,7 @@ export function StealOff({
   onLanded,
   onSpinningChange,
   onSpinStart,
+  spinSignal,
 }: StealOffProps) {
   const look = useLook();
   const [spin, setSpin] = useState<SpinRequest | null>(null);
@@ -45,6 +48,14 @@ export function StealOff({
     setSpin({ id, index, durationMs: spinDurationMs });
     onSpinStart?.(spinDurationMs);
   }
+
+  const lastSignalRef = useRef(spinSignal);
+  useEffect(() => {
+    if (spinSignal === undefined || spinSignal === lastSignalRef.current) return;
+    lastSignalRef.current = spinSignal;
+    handleSpin();
+    // handleSpin is fresh on every render; only a new signal should trigger it.
+  }, [spinSignal]);
 
   function handleWheelLanded(index: number) {
     spinningRef.current = false;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { FullscreenButton } from '../../ui/fullscreen';
+import { SHORTCUT_LINES } from './shortcuts';
 
 export interface CornerControlsProps {
   canUndo: boolean;
@@ -182,6 +183,14 @@ export function CornerControls({
             >
               Restart game
             </button>
+            <div className="corner-menu-keys" role="none">
+              <div className="corner-menu-keys-title">Keyboard shortcuts</div>
+              <ul>
+                {SHORTCUT_LINES.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </div>

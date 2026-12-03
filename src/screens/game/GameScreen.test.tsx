@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ReactNode } from 'react';
@@ -165,6 +165,91 @@ describe('GameScreen', () => {
     await user.click(screen.getByRole('button', { name: 'SPIN!' }));
     expect(onAction).toHaveBeenCalledWith({ type: 'stealOffLanded', winner: 'Carla' });
     expect(sound.stolen).toHaveBeenCalledTimes(1);
+  });
+
+  describe('keyboard and clicker shortcuts', () => {
+    const press = (key: string) => fireEvent.keyDown(window, { key });
+    const stealWindow = () =>
+      play(createGame('Party', P3), { type: 'nameLanded', name: 'Ana' }, { type: 'giftLanded', gift: 2 });
+
+    it('Space spins the names wheel', () => {
+      const { onAction } = renderGame(createGame('Party', P3), { random: sequence(1) });
+      press(' ');
+      expect(onAction).toHaveBeenCalledWith({ type: 'nameLanded', name: 'Ben' });
+    });
+
+    it('Space with Undo focused only spins', async () => {
+      const user = userEvent.setup();
+      const { onAction, onUndo } = renderGame(createGame('Party', P3), { random: sequence(1), canUndo: true });
+      screen.getByRole('button', { name: 'Undo' }).focus();
+      await user.keyboard(' ');
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(onAction).toHaveBeenCalledWith({ type: 'nameLanded', name: 'Ben' });
+      expect(onUndo).not.toHaveBeenCalled();
+    });
+
+    it('back keys do nothing', () => {
+      const { onAction, onUndo } = renderGame(createGame('Party', P3), { random: sequence(1), canUndo: true });
+      for (const key of ['ArrowLeft', 'PageUp', 'Backspace']) press(key);
+      expect(onAction).not.toHaveBeenCalled();
+      expect(onUndo).not.toHaveBeenCalled();
+    });
+
+    it('steal window: Space is NO STEAL, S opens the picker', () => {
+      const first = renderGame(stealWindow());
+      press(' ');
+      expect(first.onAction).toHaveBeenCalledWith({ type: 'noSteal' });
+      first.unmount();
+
+      renderGame(stealWindow());
+      press('s');
+      expect(screen.getByRole('dialog', { name: "Who's stealing gift #2?" })).toBeInTheDocument();
+    });
+
+    it('Space spins again after STOLEN!', () => {
+      const state = play(stealWindow(), { type: 'steal', stealers: ['Ben'] });
+      const { onAction } = renderGame(state, { random: sequence(0) });
+      press(' ');
+      expect(onAction).toHaveBeenCalledWith({ type: 'giftLanded', gift: state.giftWheel[0] });
+    });
+
+    it('Space spins the steal-off', () => {
+      const state = play(stealWindow(), { type: 'steal', stealers: ['Ben', 'Carla'] });
+      const { onAction } = renderGame(state, { random: sequence(1) });
+      press(' ');
+      expect(onAction).toHaveBeenCalledWith({ type: 'stealOffLanded', winner: 'Carla' });
+    });
+
+    it('no shortcuts while a pop-up is open or a wheel spins', async () => {
+      const picker = renderGame(stealWindow());
+      press('s');
+      press(' ');
+      expect(picker.onAction).not.toHaveBeenCalled();
+      picker.unmount();
+
+      const { onAction } = renderGame(createGame('Party', P3), { random: sequence(0, 1), spinDurationMs: 200 });
+      press(' ');
+      press(' ');
+      await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1), { timeout: 1500 });
+      await new Promise((r) => setTimeout(r, 300));
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it('U undoes, M mutes', () => {
+      const { onUndo, onToggleMute } = renderGame(createGame('Party', P3), { canUndo: true });
+      press('u');
+      press('m');
+      expect(onUndo).toHaveBeenCalledTimes(1);
+      expect(onToggleMute).toHaveBeenCalledTimes(1);
+    });
+
+    it('menu lists the shortcuts', async () => {
+      const user = userEvent.setup();
+      renderGame(createGame('Party', P3));
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      expect(screen.getByText('S — Steal!')).toBeInTheDocument();
+      expect(screen.getByText('Space or → — Spin / next')).toBeInTheDocument();
+    });
   });
 
   it('menu changes the look mid-game', async () => {

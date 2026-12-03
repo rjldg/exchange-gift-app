@@ -20,6 +20,7 @@ import { StolenOverlay } from '../steal/StolenOverlay';
 import { AddPlayerDialog } from './AddPlayerDialog';
 import { Claims } from './Claims';
 import { CornerControls } from './CornerControls';
+import { commandForKey, isTypingTarget, type ShortcutCommand } from './shortcuts';
 import { useLayout } from './useLayout';
 import './GameScreen.css';
 
@@ -66,6 +67,7 @@ export function GameScreen({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [addPlayerOpen, setAddPlayerOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
+  const [stealOffSignal, setStealOffSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [dismissedStolenFor, setDismissedStolenFor] = useState<GameState | null>(null);
 
@@ -181,6 +183,56 @@ export function GameScreen({
     state.phase.stolen !== undefined &&
     dismissedStolenFor !== state;
   const isStageDimmed = isStealOff || pickerOpen;
+
+  // The same thing the main button on screen would do, for keyboards and presenter clickers.
+  function runShortcut(command: ShortcutCommand) {
+    const phase = state.phase.kind;
+    if (command === 'primary') {
+      if (phase === 'pickName') startSpin('names');
+      else if (phase === 'pickGift') {
+        if (showStolenOverlay) handleSpinAgain();
+        else startSpin('gifts');
+      } else if (phase === 'stealWindow') onAction({ type: 'noSteal' });
+      else if (phase === 'stealOff') setStealOffSignal((n) => n + 1);
+    } else if (command === 'steal') {
+      if (phase === 'stealWindow' && eligible.length > 0) setPickerOpen(true);
+    } else if (command === 'undo') {
+      if (canUndo) onUndo();
+    } else if (command === 'mute') {
+      onToggleMute();
+    }
+  }
+  const runShortcutRef = useRef(runShortcut);
+  runShortcutRef.current = runShortcut;
+  const blockedRef = useRef(false);
+  blockedRef.current = isSpinning || pickerOpen || addPlayerOpen || lookOpen;
+
+  useEffect(() => {
+    // Keys a shortcut used; their key-up must not then press whatever button has focus.
+    const handled = new Set<string>();
+    const onKeyDown = (e: KeyboardEvent) => {
+      const command = commandForKey(e);
+      // Fullscreen belongs to the App, so F works on every screen.
+      if (command === null || command === 'fullscreen' || isTypingTarget(e.target)) return;
+      if (blockedRef.current || spinningRef.current) return;
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      handled.add(e.key);
+      runShortcutRef.current(command);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!handled.delete(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+    };
+  }, []);
 
   // A new key per step remounts the banner, so its lines slide in again.
   const bannerKey = `${JSON.stringify(state.phase)}|${state.claims.length}`;
@@ -349,6 +401,7 @@ export function GameScreen({
               onLanded={handleStealOffLanded}
               onSpinningChange={setStealOffSpinning}
               onSpinStart={motion.spinStarted}
+              spinSignal={stealOffSignal}
             />
           )}
 
@@ -455,6 +508,7 @@ export function GameScreen({
               onLanded={handleStealOffLanded}
               onSpinningChange={setStealOffSpinning}
               onSpinStart={motion.spinStarted}
+              spinSignal={stealOffSignal}
             />
           )}
 
