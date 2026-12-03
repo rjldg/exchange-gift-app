@@ -1,0 +1,410 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exchange Gift Looks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;600;700&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one centred column of three live 16:9 scenes, each with its heading, demo button and notes. */
+  :root {
+    --bg: #f5f1f0; --fg: #221a1c; --muted: #6d6164; --card: #ffffff; --line: #e3d9d7; --accent: #b3202a;
+    --font-display: 'Bungee', 'Arial Black', sans-serif;
+    --font-body: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #141012; --fg: #f3ece9; --muted: #a99ea1; --card: #1f191b; --line: #382f31; --accent: #ff5a6a; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #141012; --fg: #f3ece9; --muted: #a99ea1; --card: #1f191b; --line: #382f31; --accent: #ff5a6a; color-scheme: dark; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+
+  .page { max-width: 1100px; margin: 0 auto; padding-block: 32px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+  .intro { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
+  .intro h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; text-wrap: balance; }
+  .intro p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .intro p b { color: var(--fg); }
+  .rm-notice { display: none; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { .rm-notice { display: flex; } }
+  .look { display: flex; flex-direction: column; gap: 12px; }
+  .look-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .look-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .look-head h2 span { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; }
+  .btn { font: 700 14px var(--font-body); padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .look p.desc { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 90ch; }
+  .look p.desc b { color: var(--fg); }
+  .notes { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 18px 20px; font-size: 14px; line-height: 1.6; }
+  .notes h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .notes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+
+  @keyframes tm-snow { to { background-position: 0 220px, 0 330px, 0 160px; } }
+  @keyframes tm-float { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+  @keyframes tm-twinkle { 0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 50% { opacity: .3; transform: translate(-50%, -50%) scale(.6); } }
+  @keyframes tm-twinkle2 { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes tm-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .3; } }
+  @keyframes tm-stars { from { opacity: .4; } to { opacity: .95; } }
+  @keyframes tm-drift { from { transform: translateX(-6cqw); } to { transform: translateX(6cqw); } }
+  @keyframes tm-swayL { from { transform: rotate(-32deg); } to { transform: rotate(-12deg); } }
+  @keyframes tm-swayR { from { transform: rotate(32deg); } to { transform: rotate(12deg); } }
+  @keyframes tm-bloom { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes tm-alarm { 0%, 100% { opacity: 0; } 50% { opacity: .85; } }
+  @keyframes tm-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-.6cqw, .2cqw); } 40% { transform: translate(.6cqw, -.2cqw); } 60% { transform: translate(-.4cqw, .1cqw); } 80% { transform: translate(.4cqw, 0); } }
+  @keyframes tm-swap { from { opacity: 0; transform: translateY(1.4cqw) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes tm-stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-7deg) scale(2.2); } 55% { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(.92); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); } }
+  @keyframes tm-siren { to { transform: rotate(360deg); } }
+
+  /* Reduced motion: ambient loops pause until the viewer asks to see them. */
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.force-motion) .scene .bg *, body:not(.force-motion) .scene .lt, body:not(.force-motion) .scene .siren { animation-play-state: paused !important; }
+  }
+
+  /* ---------- scene shell (fixed colours: each scene is its own world) ---------- */
+  .scene { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; isolation: isolate; border-radius: 12px; --px: 0; --py: 0; user-select: none; }
+  .scene .bg { position: absolute; inset: -4cqw; z-index: 0; }
+  .layer { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.2, .8, .3, 1); }
+  .l-far { transform: translate(calc(var(--px) * -0.8cqw), calc(var(--py) * -0.5cqw)); }
+  .l-mid { transform: translate(calc(var(--px) * -1.6cqw), calc(var(--py) * -1cqw)); }
+  .l-near { transform: translate(calc(var(--px) * -2.8cqw), calc(var(--py) * -1.7cqw)); }
+  .fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; }
+  .alarmfx { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(70% 70% at 50% 50%, rgba(255, 30, 50, .55), rgba(160, 0, 20, .35) 70%, rgba(90, 0, 10, .2)); }
+  .scene.land .fx { animation: tm-bloom 1s ease-out; }
+  .scene.alarm .alarmfx { animation: tm-alarm .55s ease-in-out 4; }
+  .scene.alarm .ui { animation: tm-shake .45s ease-in-out 2; }
+  .ui { position: absolute; inset: 0; z-index: 3; }
+  .particles { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+  .particle { position: absolute; left: 0; top: 0; }
+  .snow { position: absolute; inset: 0; pointer-events: none; animation: tm-snow 11s linear infinite;
+    background-image: radial-gradient(3px 3px at 30px 40px, rgba(255,255,255,.95), transparent), radial-gradient(2.4px 2.4px at 120px 90px, rgba(255,255,255,.8), transparent), radial-gradient(1.8px 1.8px at 80px 20px, rgba(255,255,255,.6), transparent);
+    background-size: 220px 220px, 330px 330px, 160px 160px; }
+  .snow.s2 { animation-duration: 17s; opacity: .55; transform: scale(1.6); transform-origin: 0 0; }
+
+  .ttl { position: absolute; left: 2.4cqw; top: 2cqw; font-size: 1.7cqw; z-index: 4; }
+  .banner { position: absolute; left: 0; right: 0; top: 2.2cqw; text-align: center; z-index: 4; }
+  .banner .kick { font-size: 1.25cqw; letter-spacing: .3em; text-transform: uppercase; }
+  .banner .who { font-size: 4.2cqw; line-height: 1; margin-top: .4cqw; }
+  .banner .sub { font-size: 1.6cqw; margin-top: .5cqw; font-weight: 700; }
+  .banner.swap .kick, .banner.swap .who, .banner.swap .sub { animation: tm-swap .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+  .banner.swap .who { animation-delay: .06s; }
+  .banner.swap .sub { animation-delay: .12s; }
+  .cap { position: absolute; top: 49.4cqw; width: 30cqw; text-align: center; font-size: 1.25cqw; letter-spacing: .06em; z-index: 3; transition: opacity .5s; }
+  .cap.L { left: 7cqw; } .cap.R { left: 63cqw; }
+  .cap.dim { opacity: .45; }
+  .ticker { position: absolute; left: 6cqw; right: 6cqw; bottom: 1.3cqw; text-align: center; font-size: 1.1cqw; padding: .5cqw 1cqw; border-radius: 99cqw; z-index: 3; }
+  .roundspin { position: absolute; left: 50%; top: 30.5cqw; transform: translate(-50%, -50%); width: 12cqw; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 2.1cqw; cursor: pointer; z-index: 4; transition: filter .15s, transform .15s; border: none; padding: 0; }
+  .roundspin:hover { filter: brightness(1.1); transform: translate(-50%, -50%) scale(1.04); }
+  .roundspin:focus-visible { outline: .3cqw solid #ffffff; outline-offset: .4cqw; }
+  .roundspin:disabled { filter: grayscale(.5) brightness(.8); cursor: default; }
+  .roundspin::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; border-top: 1.3cqw solid transparent; border-bottom: 1.3cqw solid transparent; transform: translateY(-50%); }
+  .roundspin.toL::after { left: -2.6cqw; border-right: 1.8cqw solid currentColor; }
+  .roundspin.toR::after { right: -2.6cqw; border-left: 1.8cqw solid currentColor; }
+  .stamp { position: absolute; left: 50%; top: 30cqw; z-index: 6; padding: .6cqw 3cqw; border-radius: 1.6cqw; font-size: 8cqw; line-height: 1; opacity: 0; transform: translate(-50%, -50%) rotate(-7deg); pointer-events: none; white-space: nowrap; }
+  .scene.alarm .stamp { animation: tm-stamp .55s cubic-bezier(.2, .9, .3, 1.3) both; }
+
+  .ww { position: absolute; top: 15.5cqw; width: 30cqw; aspect-ratio: 1; container-type: inline-size; z-index: 2; transition: filter .6s ease; }
+  .ww.L { left: 7cqw; } .ww.R { left: 63cqw; }
+  .ww .ring { position: absolute; inset: -6.8cqw; border-radius: 50%; }
+  .ww .wheel { position: absolute; inset: 0; border-radius: 50%; transition: transform 5.2s cubic-bezier(.12, .72, .1, 1); }
+  .ww .wheel::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.1) 0 18%, transparent 19% 62%, rgba(0,0,0,.22) 100%); }
+  .ww .label { position: absolute; left: 50%; top: 50%; width: 50%; height: 7cqw; margin-top: -3.5cqw; transform-origin: 0 50%; display: flex; align-items: center; justify-content: flex-end; padding-right: 4.5cqw; white-space: nowrap; }
+  .ww .hub { position: absolute; left: 50%; top: 50%; width: 19cqw; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; font-size: 8cqw; z-index: 3; }
+  .ww .pointer { position: absolute; left: 50%; top: -9.5cqw; transform: translateX(-50%); width: 0; height: 0; border-left: 4.3cqw solid transparent; border-right: 4.3cqw solid transparent; border-top: 7.7cqw solid; z-index: 4; filter: drop-shadow(0 .9cqw .9cqw rgba(0,0,0,.5)); }
+  .ww .lights { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .ww .lt { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; }
+  .ww.off { filter: saturate(.35) brightness(.55); }
+  .ww.off .lt { animation-play-state: paused !important; opacity: .35; }
+
+  /* ---------- A: Cozy Classic ---------- */
+  .t-a { background: radial-gradient(120% 95% at 28% 45%, #1f6046 0%, #0f3828 52%, #061a10 100%); color: #f6ecd9; font-family: 'Montserrat', sans-serif; }
+  .t-a .bokeh { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, .55), rgba(255, 214, 120, 0) 70%); animation: tm-float var(--d) ease-in-out infinite alternate; transition: background .3s; }
+  .t-a.alarm .bokeh { background: radial-gradient(circle, rgba(255, 70, 70, .7), rgba(255, 70, 70, 0) 70%); }
+  .t-a .fx { background: radial-gradient(60% 60% at 50% 50%, rgba(255, 220, 140, .55), rgba(255, 200, 90, .15) 60%, transparent); }
+  .t-a .ttl { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 900; color: #e8c15a; }
+  .t-a .kick { color: #e8c15a; font-weight: 800; }
+  .t-a .who { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 900; color: #f3d27a; text-shadow: 0 .3cqw .5cqw rgba(0,0,0,.45); }
+  .t-a .sub { color: #fff3d6; }
+  .t-a .cap { font-weight: 800; color: #f3e3b8; }
+  .t-a .ticker { background: rgba(6, 26, 16, .55); border: 1px solid rgba(232, 193, 90, .5); }
+  .t-a .ticker b { color: #e8c15a; }
+  .t-a .roundspin { background: radial-gradient(circle at 35% 30%, #f7dc8a, #c9962c); color: #12382a; font-family: 'Montserrat', sans-serif; font-weight: 800; box-shadow: 0 .6cqw 0 #8a6a1c, 0 1.2cqw 2.4cqw rgba(0,0,0,.45); }
+  .t-a .roundspin::after { color: #e8c15a; }
+  .t-a .ww .wheel { box-shadow: 0 0 0 1.6cqw #d4a73a, 0 0 0 2.8cqw #8a6a1c, 0 3cqw 8cqw rgba(0,0,0,.55); }
+  .t-a .ww .hub { background: radial-gradient(circle at 35% 30%, #fff8e8, #e9d8b0); color: #c9962c; box-shadow: 0 0 0 1.4cqw #d4a73a, 0 1.4cqw 3cqw rgba(0,0,0,.4); }
+  .t-a .ww .pointer { color: #e8c15a; }
+  .t-a .ww .label { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+  .t-a .lt { width: 3.4cqw; height: 3.4cqw; background: radial-gradient(circle, #fff 0 18%, rgba(255, 230, 150, .9) 30%, rgba(255, 200, 80, 0) 70%); animation: tm-twinkle 1.9s ease-in-out infinite; }
+  .t-a .stamp { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 900; color: #fff3d6; background: rgba(179, 32, 42, .85); border: .5cqw solid #e8c15a; }
+
+  /* ---------- B: Winter Night Lights ---------- */
+  .t-b { background: linear-gradient(180deg, #050919 0%, #0d1846 55%, #1f2d6e 100%); color: #eef3ff; font-family: 'Fredoka', sans-serif; }
+  .t-b .stars { position: absolute; inset: 0; animation: tm-stars 3.2s ease-in-out infinite alternate;
+    background-image: radial-gradient(1.4px 1.4px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 140px 80px, #cfe0ff, transparent), radial-gradient(1.2px 1.2px at 90px 150px, #fff, transparent);
+    background-size: 180px 180px, 240px 240px, 200px 200px; }
+  .t-b .aurora { position: absolute; width: 70cqw; height: 20cqw; border-radius: 50%; filter: blur(4cqw); animation: tm-drift 18s ease-in-out infinite alternate; }
+  .t-b .aurora.a1 { left: -8cqw; top: 3cqw; opacity: .38; background: linear-gradient(90deg, #2ec4b6, #4361ee); }
+  .t-b .aurora.a2 { right: -14cqw; top: 9cqw; opacity: .28; background: linear-gradient(90deg, #9b5de5, #ff4d6d); animation-duration: 24s; animation-direction: alternate-reverse; }
+  .t-b .hill { position: absolute; left: -10%; right: -10%; bottom: -44cqw; height: 52cqw; border-radius: 50%; background: radial-gradient(ellipse at 50% 0%, #f3f7ff 0%, #c8d7f6 55%, #8fa6d8 100%); box-shadow: 0 -1cqw 4cqw rgba(200, 220, 255, .35); }
+  .t-b .string { position: absolute; left: 4cqw; top: 4cqw; width: 100cqw; height: 9cqw; }
+  .t-b .sb { position: absolute; width: 1cqw; height: 1.5cqw; border-radius: 50% 50% 45% 45%; transform: translate(-50%, 0); animation: tm-twinkle2 2.4s ease-in-out infinite; transition: background .2s, box-shadow .2s; }
+  .t-b.alarm .sb { background: #ff2d3f !important; box-shadow: 0 0 1.4cqw .4cqw #ff2d3f !important; animation: tm-blink .3s steps(2) infinite; }
+  .t-b.land .sb { animation: tm-blink .18s steps(2) 5; }
+  .t-b .fx { background: radial-gradient(60% 60% at 50% 45%, rgba(190, 215, 255, .5), rgba(140, 170, 255, .15) 60%, transparent); }
+  .t-b .ttl { font-weight: 700; color: #fff; text-shadow: 0 0 1cqw rgba(140, 180, 255, .9); }
+  .t-b .kick { color: #ffd166; font-weight: 600; }
+  .t-b .who { font-weight: 700; color: #fff; text-shadow: 0 0 1.6cqw rgba(140, 180, 255, .9), 0 0 .4cqw rgba(255,255,255,.8); }
+  .t-b .sub { color: #ffd166; }
+  .t-b .cap { font-weight: 600; color: #dfe8ff; }
+  .t-b .ticker { background: rgba(5, 9, 25, .5); border: 1px solid rgba(157, 183, 255, .45); }
+  .t-b .ticker b { color: #ffd166; }
+  .t-b .roundspin { background: linear-gradient(135deg, #ff4d6d, #ff9f1c); color: #fff; font-family: 'Fredoka', sans-serif; font-weight: 700; box-shadow: 0 0 2.4cqw rgba(255, 110, 90, .65), 0 .5cqw 0 #b3304a; }
+  .t-b .roundspin::after { color: #fff; }
+  .t-b .ww .wheel { box-shadow: 0 0 0 1.4cqw #eef4ff, 0 0 0 2.2cqw #9db7ff, 0 0 9cqw 3cqw rgba(130, 170, 255, .55), 0 3cqw 6cqw rgba(0,0,0,.5); }
+  .t-b .ww .hub { background: radial-gradient(circle at 35% 30%, #ffffff, #dfe8ff); color: #4361ee; box-shadow: 0 0 0 1.2cqw #9db7ff, 0 0 4cqw rgba(160, 190, 255, .8); }
+  .t-b .ww .pointer { color: #ffffff; filter: drop-shadow(0 0 1.6cqw rgba(180, 210, 255, .9)); }
+  .t-b .ww .label { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+  .t-b .lt { width: 2.6cqw; height: 3.6cqw; border-radius: 50% 50% 45% 45%; animation: tm-twinkle 2.4s ease-in-out infinite; }
+  .t-b .stamp { font-family: 'Fredoka', sans-serif; font-weight: 700; color: #fff; background: rgba(255, 45, 63, .85); border: .5cqw solid #fff; box-shadow: 0 0 4cqw rgba(255, 60, 80, .8); }
+
+  /* ---------- C: Game Show Stage ---------- */
+  .t-c { background: radial-gradient(130% 100% at 50% 0%, #a3182b 0%, #5e0b17 45%, #1c0307 100%); color: #fff4dc; font-family: 'Montserrat', sans-serif; }
+  .t-c .beam { position: absolute; top: -8%; width: 36cqw; height: 125%; transform-origin: 50% 0; mix-blend-mode: screen; background: linear-gradient(180deg, rgba(255, 236, 190, .3), rgba(255, 236, 190, 0) 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+  .t-c .beam.l { left: 0; animation: tm-swayL 6s ease-in-out infinite alternate; }
+  .t-c .beam.r { right: 0; animation: tm-swayR 7.4s ease-in-out infinite alternate; }
+  .t-c .haze { position: absolute; inset: 0; animation: tm-drift 20s ease-in-out infinite alternate; background: radial-gradient(40% 30% at 30% 70%, rgba(255,255,255,.06), transparent), radial-gradient(35% 25% at 70% 60%, rgba(255,220,200,.06), transparent); }
+  .t-c .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, transparent, rgba(0,0,0,.5)); }
+  .t-c .siren { position: absolute; top: -10cqw; width: 34cqw; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; opacity: 0; transition: opacity .2s; z-index: 5; pointer-events: none;
+    background: conic-gradient(from 0deg, rgba(255,50,60,0), rgba(255,50,60,.6) 10%, rgba(255,50,60,0) 22%, rgba(255,210,80,0) 50%, rgba(255,210,80,.5) 60%, rgba(255,210,80,0) 72%);
+    -webkit-mask-image: radial-gradient(circle, #000 45%, transparent 70%); mask-image: radial-gradient(circle, #000 45%, transparent 70%); animation: tm-siren 1.4s linear infinite; }
+  .t-c .siren.l { left: -10cqw; } .t-c .siren.r { right: -10cqw; animation-direction: reverse; }
+  .t-c.alarm .siren { opacity: 1; }
+  .t-c .fx { background: radial-gradient(45% 60% at 50% 40%, rgba(255, 240, 200, .55), rgba(255, 220, 150, .12) 60%, transparent); }
+  .t-c .ttl { font-family: 'Bungee', sans-serif; color: #ffd84d; text-shadow: 0 .2cqw 0 #6d0a18; }
+  .t-c .kick { color: #ffe9b0; font-weight: 700; }
+  .t-c .who { font-family: 'Bungee', sans-serif; color: #ffd84d; text-shadow: 0 .35cqw 0 #b0122a, 0 .7cqw 0 #6d0a18, 0 1cqw 1.6cqw rgba(0,0,0,.5); }
+  .t-c .sub { color: #fff4dc; }
+  .t-c .cap { font-family: 'Bungee', sans-serif; color: #ffe9b0; }
+  .t-c .ticker { background: rgba(0,0,0,.3); border: 1px solid rgba(255, 216, 77, .35); }
+  .t-c .ticker b { color: #ffd84d; }
+  .t-c .roundspin { background: radial-gradient(circle at 35% 30%, #ff5a6a, #c5102a); color: #fff; font-family: 'Bungee', sans-serif; border: .35cqw solid #ffd84d; box-shadow: 0 .6cqw 0 #7a0816, 0 1.2cqw 2.4cqw rgba(0,0,0,.5); }
+  .t-c .roundspin::after { color: #ffd84d; }
+  .t-c .ww .ring { background: linear-gradient(145deg, #ffe38a, #d59a1a 55%, #a86b08); box-shadow: 0 3.6cqw 9cqw rgba(0,0,0,.6), inset 0 0 0 .7cqw rgba(255,255,255,.35); }
+  .t-c .ww .wheel { box-shadow: 0 0 0 .9cqw #7a4a00; }
+  .t-c .ww .hub { background: radial-gradient(circle at 35% 30%, #ff5a6a, #b0122a); color: #ffd84d; box-shadow: 0 0 0 1.4cqw #f4c430, 0 1.4cqw 3.6cqw rgba(0,0,0,.5); }
+  .t-c .ww .pointer { color: #ffd84d; }
+  .t-c .ww .label { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+  .t-c .lt { width: 2.5cqw; height: 2.5cqw; background: radial-gradient(circle at 35% 35%, #fff, #ffe9a8 45%, #ffb300); box-shadow: 0 0 2cqw .45cqw rgba(255, 214, 102, .95); animation: tm-blink 1.1s infinite; }
+  .t-c .lt.alt { animation-delay: .55s; }
+  .t-c .stamp { font-family: 'Bungee', sans-serif; color: #fff; border: .7cqw solid #fff; background: rgba(197, 16, 42, .45); text-shadow: 0 .5cqw 0 #c5102a, 0 1cqw 0 #6d0a18; box-shadow: 0 0 0 .5cqw #c5102a; }
+</style>
+
+<div class="page">
+  <header class="intro">
+    <h1>Three looks for Exchange Gift</h1>
+    <p>Each scene below is live and uses the real two-wheel game layout.</p>
+    <p><b>SPIN!</b> spins the lit wheel: the background speeds up while it turns, then flashes when it lands. <b>STEAL! moment</b> plays that look's alarm. <b>Move your mouse</b> over a scene and the backdrop shifts with it, like you're peering in. <b>Click empty space</b> and it throws a small sparkle where you clicked.</p>
+    <div class="rm-notice" role="note">
+      <span>Your device has "reduce motion" turned on, so the background loops are paused.</span>
+      <button class="btn" id="force-motion" type="button">Play the motion anyway</button>
+    </div>
+  </header>
+
+  <section class="look" aria-labelledby="look-a">
+    <div class="look-head"><h2 id="look-a">A · Cozy Classic</h2><button class="btn" type="button" data-steal="a">STEAL! moment</button></div>
+    <div class="scene t-a" data-theme="a"></div>
+    <p class="desc"><b>Always:</b> two layers of gentle snow and warm golden fairy lights drifting behind, with sparkles twinkling on the gold ring. <b>Spinning:</b> the snow and lights speed up. <b>Landing:</b> a warm golden glow and confetti in red, green and gold. <b>Steal:</b> the lights flush red and the screen shakes.</p>
+  </section>
+
+  <section class="look" aria-labelledby="look-b">
+    <div class="look-head"><h2 id="look-b">B · Winter Night Lights</h2><button class="btn" type="button" data-steal="b">STEAL! moment</button></div>
+    <div class="scene t-b" data-theme="b"></div>
+    <p class="desc"><b>Always:</b> twinkling stars, a slow aurora drifting across the sky, falling snow, and string lights both overhead and around the wheel. <b>Spinning:</b> the lights twinkle faster and the aurora speeds up. <b>Landing:</b> all the string lights flash at once, then jewel-coloured confetti. <b>Steal:</b> every light turns red and blinks.</p>
+  </section>
+
+  <section class="look" aria-labelledby="look-c">
+    <div class="look-head"><h2 id="look-c">C · Game Show Stage<span>today's look</span></h2><button class="btn" type="button" data-steal="c">STEAL! moment</button></div>
+    <div class="scene t-c" data-theme="c"></div>
+    <p class="desc"><b>Always:</b> the spotlights slowly sweep the stage through light haze, and the marquee bulbs chase. <b>Spinning:</b> the spotlights sweep fast and the bulbs race. <b>Landing:</b> a spotlight flash and gold confetti. <b>Steal:</b> spinning sirens and a red flash.</p>
+  </section>
+
+  <aside class="notes">
+    <h3>Also planned for every look (not shown here)</h3>
+    <ul>
+      <li>Smooth transitions: banners slide in (shown above), the wheels fade as they switch between lit and dimmed, a won slice pops out of the wheel, and pop-ups scale in instead of appearing instantly.</li>
+      <li>If a phone or PC has its "reduce motion" setting on, the background stays still. The spins and results still show.</li>
+      <li>Background motion slows down on its own if the device is struggling, so the wheel spin always stays smooth.</li>
+    </ul>
+  </aside>
+</div>
+
+<script>
+(function () {
+  const NAMES = ['Ana','Ben','Carla','Dan','Ella','Felix','Gabby','Hannah','Ivan','Jasmine','Kyle','Lia','Miguel','Nina','Oscar','Paula','Quinn','Rafael','Sofia','Tom','Uma','Vince','Wendy','Xander','Yumi'];
+  const GIFTS = Array.from({ length: 25 }, (_, i) => String(i + 1));
+  const THEMES = {
+    a: { title: 'Exchange Gift', hubs: ['&#9733;', '&#127873;'], palette: [['#b3202a','#fff6e6'],['#f3e9d2','#7a1219'],['#1f6b47','#fff6e6'],['#d4a73a','#3a2805']],
+         confetti: ['#d4a73a','#b3202a','#1f6b47','#fff6e6'], sparkle: ['#fff3c4','#e8c15a'], lights: { count: 14, r: 52.2 }, stamp: 'Stolen!' },
+    b: { title: 'Exchange Gift', hubs: ['&#10052;', '&#127873;'], palette: [['#ff4d6d','#ffffff'],['#2ec4b6','#04211e'],['#4361ee','#ffffff'],['#ffbe0b','#2b1d00'],['#9b5de5','#ffffff']],
+         confetti: ['#ff4d6d','#2ec4b6','#4361ee','#ffbe0b','#9b5de5','#ffffff'], sparkle: ['#ffffff','#bcd4ff'], lights: { count: 22, r: 56.5 }, stamp: 'STOLEN!' },
+    c: { title: 'EXCHANGE GIFT', hubs: ['&#9733;', '&#127873;'], palette: [['#e63946','#ffffff'],['#fff4e0','#b0122a'],['#1d9a6c','#ffffff'],['#f4c430','#4a2a00'],['#1e6fd9','#ffffff']],
+         confetti: ['#ffd84d','#e63946','#1d9a6c','#ffffff'], sparkle: ['#ffd84d','#ffffff'], lights: { count: 28, r: 53.4 }, stamp: 'STOLEN!' },
+  };
+  const B_COLORS = ['#ff4d6d','#ffbe0b','#2ec4b6','#4361ee','#9b5de5'];
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('force-motion');
+
+  // Keep the last slice from matching the first slice's colour when the count doesn't divide evenly.
+  function colorIndex(i, n, k) { const idx = i % k; return (i === n - 1 && idx === 0 && n > 1) ? Math.min(1, k - 1) : idx; }
+  function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  function buildBackground(scene, key) {
+    const bg = el('div', 'bg');
+    const far = el('div', 'layer l-far'), mid = el('div', 'layer l-mid'), near = el('div', 'layer l-near');
+    if (key === 'a') {
+      for (let i = 0; i < 11; i++) {
+        const b = el('div', 'bokeh'); const s = 4 + Math.random() * 9;
+        b.style.cssText = `width:${s}cqw;height:${s}cqw;left:${Math.random() * 100}cqw;top:${Math.random() * 56}cqw;--d:${12 + Math.random() * 12}s;--dx:${(Math.random() - .5) * 10}cqw;--dy:${-4 - Math.random() * 8}cqw;opacity:${.35 + Math.random() * .4}`;
+        far.appendChild(b);
+      }
+      mid.appendChild(el('div', 'snow s2')); near.appendChild(el('div', 'snow'));
+    } else if (key === 'b') {
+      far.appendChild(el('div', 'stars')); far.appendChild(el('div', 'aurora a1')); far.appendChild(el('div', 'aurora a2'));
+      mid.appendChild(el('div', 'hill')); mid.appendChild(el('div', 'snow s2'));
+      const string = el('div', 'string');
+      const pts = []; for (let x = 0; x <= 100; x += 0.5) { const t = (x % 50) / 50; pts.push(x + ',' + (1 + 3.4 * Math.sin(Math.PI * t)).toFixed(2)); }
+      string.innerHTML = `<svg viewBox="0 0 100 9" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polyline points="${pts.join(' ')}" fill="none" stroke="#1c2433" stroke-width=".35"/></svg>`;
+      let k = 0;
+      for (let x = 2.5; x < 100; x += 4.2) {
+        const t = (x % 50) / 50, y = 1 + 3.4 * Math.sin(Math.PI * t), c = B_COLORS[k++ % B_COLORS.length];
+        const b = el('span', 'sb'); b.style.cssText = `left:${x}cqw;top:${(y + .1).toFixed(2)}cqw;background:${c};box-shadow:0 0 1.2cqw .3cqw ${c};animation-delay:${(Math.random() * 2.4).toFixed(2)}s`;
+        string.appendChild(b);
+      }
+      near.appendChild(el('div', 'snow')); near.appendChild(string);
+    } else {
+      far.appendChild(el('div', 'beam l')); far.appendChild(el('div', 'beam r')); mid.appendChild(el('div', 'haze')); near.appendChild(el('div', 'floor'));
+    }
+    bg.append(far, mid, near);
+    scene.appendChild(bg);
+    if (key === 'c') { scene.appendChild(el('div', 'siren l')); scene.appendChild(el('div', 'siren r')); }
+  }
+
+  function buildWheel(ww, labels, key, hub) {
+    const T = THEMES[key];
+    if (key === 'c') ww.appendChild(el('div', 'ring'));
+    const wheel = el('div', 'wheel'); ww.appendChild(wheel);
+    const n = labels.length, slice = 360 / n, stops = [];
+    const font = labels[0].length > 2 ? 3.4 : 6;
+    labels.forEach((t, i) => {
+      const [bg, fg] = T.palette[colorIndex(i, n, T.palette.length)];
+      stops.push(`${bg} ${i * slice}deg ${(i + 1) * slice}deg`);
+      const l = el('div', 'label'); l.textContent = t; l.style.color = fg; l.style.fontSize = font + 'cqw';
+      l.style.transform = `rotate(${(i + 0.5) * slice - 90}deg)`; wheel.appendChild(l);
+    });
+    wheel.style.background = `conic-gradient(${stops.join(',')})`;
+    const lights = el('div', 'lights'); ww.appendChild(lights);
+    const { count, r } = T.lights;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * 2 * Math.PI; const s = el('span', 'lt' + (i % 2 ? ' alt' : ''));
+      s.style.left = `calc(50% + ${(Math.cos(a) * r).toFixed(3)}cqw)`; s.style.top = `calc(50% + ${(Math.sin(a) * r).toFixed(3)}cqw)`;
+      if (key === 'b') { const c = B_COLORS[i % B_COLORS.length]; s.style.background = c; s.style.boxShadow = `0 0 2.4cqw .6cqw ${c}`; }
+      if (key !== 'c') s.style.animationDelay = (Math.random() * 2).toFixed(2) + 's';
+      lights.appendChild(s);
+    }
+    ww.appendChild(el('div', 'pointer'));
+    ww.appendChild(el('div', 'hub', hub));
+    return wheel;
+  }
+
+  function burst(scene, x, y, colors, count, big) {
+    const host = scene.querySelector('.particles'); const W = scene.clientWidth;
+    for (let i = 0; i < count; i++) {
+      const p = el('div', 'particle'); const size = (big ? 0.7 + Math.random() * 0.6 : 0.35 + Math.random() * 0.35) * W / 100;
+      p.style.width = size + 'px'; p.style.height = (big ? size * .6 : size) + 'px'; p.style.background = colors[i % colors.length];
+      p.style.borderRadius = big ? '2px' : '50%'; if (!big) p.style.boxShadow = `0 0 ${size}px ${colors[i % colors.length]}`;
+      host.appendChild(p);
+      const ang = big ? (-160 + Math.random() * 140) * Math.PI / 180 : Math.random() * 2 * Math.PI;
+      const sp = (big ? 0.18 + Math.random() * 0.22 : 0.03 + Math.random() * 0.05) * W;
+      const dx = Math.cos(ang) * sp, dy = Math.sin(ang) * sp, fall = big ? W * 0.22 : W * 0.02;
+      const rot = (Math.random() - .5) * 900;
+      p.animate([
+        { transform: `translate(${x}px, ${y}px) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x + dx * .7}px, ${y + dy * .7}px) rotate(${rot * .5}deg)`, opacity: 1, offset: .35 },
+        { transform: `translate(${x + dx}px, ${y + dy + fall}px) rotate(${rot}deg)`, opacity: 0 },
+      ], { duration: big ? 1500 + Math.random() * 700 : 600 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+    }
+  }
+
+  // Speed the background up or down smoothly: each loop keeps its place and only its rate changes.
+  function setRate(scene, rate) {
+    if (reduceMotion()) return;
+    scene.querySelectorAll('.bg *, .ww:not(.off) .lt').forEach(n => n.getAnimations().forEach(a => a.updatePlaybackRate(rate)));
+  }
+  function retrigger(node, cls, ms) { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); if (ms) setTimeout(() => node.classList.remove(cls), ms); }
+
+  document.querySelectorAll('.scene').forEach(scene => {
+    const key = scene.dataset.theme, T = THEMES[key];
+    buildBackground(scene, key);
+    scene.appendChild(el('div', 'fx')); scene.appendChild(el('div', 'alarmfx'));
+    const ui = el('div', 'ui'); scene.appendChild(ui); scene.appendChild(el('div', 'particles'));
+    ui.appendChild(el('div', 'ttl', T.title));
+    const banner = el('div', 'banner', '<div class="kick">Pick a name</div><div class="who">WHO\'S NEXT?</div><div class="sub">&nbsp;</div>');
+    ui.appendChild(banner);
+    const wwN = el('div', 'ww L'), wwG = el('div', 'ww R off'); ui.append(wwN, wwG);
+    const wheels = { names: buildWheel(wwN, NAMES, key, T.hubs[0]), gifts: buildWheel(wwG, GIFTS, key, T.hubs[1]) };
+    const spinBtn = el('button', 'roundspin toL', 'SPIN!'); spinBtn.type = 'button'; ui.appendChild(spinBtn);
+    const capN = el('div', 'cap L', 'NAMES &middot; 25 LEFT'), capG = el('div', 'cap R dim', 'GIFTS &middot; 25 LEFT'); ui.append(capN, capG);
+    ui.appendChild(el('div', 'ticker', 'Claimed: Ben <b>#7</b> &middot; Carla <b>#3</b> (stole from Dan) &middot; Dan <b>#12</b>'));
+    ui.appendChild(el('div', 'stamp', T.stamp));
+    const whoText = (s) => key === 'c' ? s.toUpperCase() : s;
+
+    function setBanner(kick, who, sub) {
+      banner.querySelector('.kick').textContent = kick; banner.querySelector('.who').textContent = whoText(who); banner.querySelector('.sub').innerHTML = sub || '&nbsp;';
+      retrigger(banner, 'swap');
+    }
+    const st = { lit: 'names', rot: { names: 0, gifts: 0 }, busy: false, player: '' };
+    function setLit(which) {
+      st.lit = which; wwN.classList.toggle('off', which !== 'names'); wwG.classList.toggle('off', which !== 'gifts');
+      capN.classList.toggle('dim', which !== 'names'); capG.classList.toggle('dim', which !== 'gifts');
+      spinBtn.classList.toggle('toL', which === 'names'); spinBtn.classList.toggle('toR', which === 'gifts');
+    }
+
+    spinBtn.addEventListener('click', e => {
+      e.stopPropagation(); if (st.busy) return; st.busy = true; spinBtn.disabled = true;
+      const which = st.lit, labels = which === 'names' ? NAMES : GIFTS, n = labels.length, slice = 360 / n;
+      const idx = Math.floor(Math.random() * n), target = idx * slice + (0.2 + Math.random() * 0.6) * slice;
+      const r = st.rot[which]; st.rot[which] = r - (r % 360) + 360 * 6 + (360 - target);
+      wheels[which].style.transform = `rotate(${st.rot[which]}deg)`;
+      setRate(scene, 4);
+      setTimeout(() => setRate(scene, 2.2), 3400);
+      setTimeout(() => {
+        setRate(scene, 1); retrigger(scene, 'land', 1100);
+        const box = (which === 'names' ? wwN : wwG).getBoundingClientRect(), sb = scene.getBoundingClientRect();
+        burst(scene, box.left - sb.left + box.width / 2, box.top - sb.top + box.height * .15, T.confetti, 70, true);
+        if (which === 'names') { st.player = labels[idx]; setBanner('Pick a gift', st.player, 'is up! Spin for a gift'); setLit('gifts'); st.busy = false; spinBtn.disabled = false; }
+        else {
+          setBanner('Gift claimed', st.player, `gets gift #${labels[idx]}!`);
+          setTimeout(() => { setBanner('Pick a name', "WHO'S NEXT?", ''); setLit('names'); st.busy = false; spinBtn.disabled = false; }, 2200);
+        }
+      }, 5250);
+    });
+
+    scene.addEventListener('pointermove', e => {
+      const b = scene.getBoundingClientRect();
+      scene.style.setProperty('--px', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+      scene.style.setProperty('--py', (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+    });
+    scene.addEventListener('pointerleave', () => { scene.style.setProperty('--px', 0); scene.style.setProperty('--py', 0); });
+    scene.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      const b = scene.getBoundingClientRect(); burst(scene, e.clientX - b.left, e.clientY - b.top, T.sparkle, 16, false);
+    });
+
+    document.querySelector(`[data-steal="${key}"]`).addEventListener('click', () => {
+      retrigger(scene, 'alarm', 2300);
+      setBanner('Steal!', 'CARLA', 'takes the gift!');
+    });
+  });
+
+  const force = document.getElementById('force-motion');
+  if (force) force.addEventListener('click', () => { document.body.classList.add('force-motion'); force.textContent = 'Motion is playing'; force.disabled = true; });
+})();
+</script>
