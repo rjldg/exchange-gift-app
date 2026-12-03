@@ -1,7 +1,7 @@
 import { checkNewName, nameKey } from './names';
 import { GameRuleError, type Action, type GameState } from './types';
 
-export const DEFAULT_TITLE = 'Gift Exchange';
+export const DEFAULT_TITLE = 'Exchange Gift';
 export const MAX_TITLE_LENGTH = 40;
 
 export function createGame(title: string, players: readonly string[]): GameState {

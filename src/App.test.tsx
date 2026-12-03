@@ -16,6 +16,13 @@ async function setupPlayers(user: ReturnType<typeof userEvent.setup>, names: str
 }
 
 describe('App full-game flows', () => {
+  it('a first-time visitor sees the Exchange Gift title on the page and the browser tab', () => {
+    render(<App storage={memoryStorage()} spinDurationMs={0} sound={silentSound()} />);
+
+    expect(screen.getByLabelText('Game title')).toHaveValue('Exchange Gift');
+    expect(document.title).toBe('Exchange Gift');
+  });
+
   it('plays a full 3-player game with no steals to the end screen', async () => {
     const user = userEvent.setup();
     const s = memoryStorage();

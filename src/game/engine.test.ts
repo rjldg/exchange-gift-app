@@ -19,7 +19,7 @@ describe('createGame', () => {
       phase: { kind: 'pickName' },
     }));
   it('defaults a blank title and caps it at 40', () => {
-    expect(createGame('  ', P3).title).toBe('Gift Exchange');
+    expect(createGame('  ', P3).title).toBe('Exchange Gift');
     expect(createGame('x'.repeat(50), P3).title).toBe('x'.repeat(40));
   });
   it('needs 2+ unique players', () => {
