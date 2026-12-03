@@ -354,6 +354,43 @@ describe('App full-game flows', () => {
     }
   });
 
+  it('F waits while the menu is open and ignores a held key', async () => {
+    const user = userEvent.setup();
+    const request = vi.fn(async () => {});
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+    document.documentElement.requestFullscreen = request;
+    try {
+      render(<App shuffleRandom={keepOrder} storage={memoryStorage()} spinDurationMs={0} sound={silentSound()} />);
+      await user.click(screen.getByRole('button', { name: 'START GAME' }));
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      fireEvent.keyDown(document.body, { key: 'f' });
+      expect(request).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      fireEvent.keyDown(document.body, { key: 'f', repeat: true });
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled;
+      delete (document.documentElement as { requestFullscreen?: unknown }).requestFullscreen;
+    }
+  });
+
+  it('the phone browser bar follows the look', () => {
+    // Earlier renders in this file may have added one already; start from a single tag.
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = '#5e0b17';
+    document.head.append(meta);
+    try {
+      const s = memoryStorage();
+      s.setItem('gift-exchange:look', 'cozy');
+      render(<App shuffleRandom={keepOrder} storage={s} spinDurationMs={0} sound={silentSound()} />);
+      expect(meta.content).toBe('#0f3828');
+    } finally {
+      meta.remove();
+    }
+  });
+
   it('App shuffles the names wheel', async () => {
     const user = userEvent.setup();
     render(<App storage={memoryStorage()} shuffleRandom={sequence(0, 0)} spinDurationMs={0} sound={silentSound()} />);

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ReactNode } from 'react';
@@ -252,6 +252,15 @@ describe('GameScreen', () => {
       expect(onAction).not.toHaveBeenCalled();
     });
 
+    it('a window switch forgets held shortcut keys', () => {
+      renderGame(createGame('Party', P3), { random: sequence(0) });
+      fireEvent.keyDown(window, { key: ' ' });
+      fireEvent.blur(window);
+      const keyUp = createEvent.keyUp(window, { key: ' ' });
+      fireEvent(window, keyUp);
+      expect(keyUp.defaultPrevented).toBe(false);
+    });
+
     it('U undoes, M mutes', () => {
       const { onUndo, onToggleMute } = renderGame(createGame('Party', P3), { canUndo: true });
       press('u');
@@ -408,7 +417,9 @@ describe('GameScreen', () => {
       { type: 'noSteal' },
     ]);
     renderGame(play(createGame('Party', P9), ...rounds));
-    await user.click(screen.getByRole('button', { name: 'Show all claimed gifts' }));
+    const ticker = screen.getByRole('button', { name: /^Claimed: \+2 more/ });
+    expect(ticker).toHaveAccessibleDescription('Show all claimed gifts');
+    await user.click(ticker);
     const dialog = screen.getByRole('dialog', { name: 'Who has what' });
     expect(dialog).toHaveTextContent('WHO HAS WHAT (8)');
     expect(dialog.querySelectorAll('li')).toHaveLength(8);

@@ -20,6 +20,7 @@ function Stage({ parallax, sparkles }: { parallax: boolean; sparkles: boolean })
       <button type="button">Go</button>
       <p>Words</p>
       <div data-testid="texty">Some text</div>
+      <div className="dialog-backdrop" data-testid="scrim" />
     </div>
   );
 }
@@ -67,6 +68,7 @@ describe('tap sparkles', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Go' }));
     fireEvent.click(screen.getByText('Words'));
     fireEvent.click(screen.getByTestId('texty'));
+    fireEvent.click(screen.getByTestId('scrim'));
     expect(burst).not.toHaveBeenCalled();
   });
 

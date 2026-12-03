@@ -3,7 +3,7 @@ import { burst } from '../effects/confetti';
 
 // Anything people read or press. Clicks there are for the game, not for sparkles.
 const NOT_BACKDROP =
-  'button, a, input, textarea, select, svg, h1, h2, h3, p, li, label, [role="dialog"], [data-no-sparkle]';
+  'button, a, input, textarea, select, svg, h1, h2, h3, p, li, label, [role="dialog"], .dialog-backdrop, [data-no-sparkle]';
 
 function hasOwnText(el: Element): boolean {
   return [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
