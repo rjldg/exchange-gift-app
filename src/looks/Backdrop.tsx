@@ -112,11 +112,9 @@ function GameShowLayers() {
   return (
     <>
       <div className="bd-layer bd-far">
-        <div className="bd-led-base" />
-        <div className="bd-led-wave" />
+        <div className="bd-rays" />
       </div>
       <div className="bd-layer bd-mid">
-        <div className="bd-rays" />
         <div className="bd-beam bd-beam--left" />
         <div className="bd-beam bd-beam--right" />
       </div>

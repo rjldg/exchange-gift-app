@@ -1,6 +1,6 @@
 /* Each look's moving backdrop. Ported from the approved demos (looks-and-motion.html, and option 2 of
    game-show-backdrops.html). Every loop moves with transform or opacity where it can, so it stays off
-   the main thread while the wheel spins. */
+   the main thread while the wheel spins. Game Show keeps only the spotlights and sunburst from option 2. */
 
 /* Fixed and clipped: on phones the page scrolls, and the backdrop must never add to that scroll. */
 .backdrop {
@@ -183,38 +183,7 @@
   }
 }
 
-/* ---------- Game Show Stage (LED wall and sunburst) ---------- */
-
-.bd-led-base {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgba(255, 120, 140, 0.5) 0 0.16cqw, transparent 0.2cqw) 0 0 / 1.1cqw 1.1cqw;
-  opacity: 0.25;
-}
-
-/* A bright diagonal band sweeps across the dot wall by sliding a repeating mask. */
-.bd-led-wave {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgba(255, 220, 190, 1) 0 0.17cqw, transparent 0.21cqw) 0 0 / 1.1cqw 1.1cqw;
-  -webkit-mask-image: linear-gradient(105deg, transparent 0 30%, black 45% 55%, transparent 70% 100%);
-  mask-image: linear-gradient(105deg, transparent 0 30%, black 45% 55%, transparent 70% 100%);
-  -webkit-mask-size: 200cqw 100%;
-  mask-size: 200cqw 100%;
-  opacity: 0.55;
-  animation: bd-wave 5s linear infinite;
-}
-
-@keyframes bd-wave {
-  from {
-    -webkit-mask-position: 100cqw 0;
-    mask-position: 100cqw 0;
-  }
-  to {
-    -webkit-mask-position: -100cqw 0;
-    mask-position: -100cqw 0;
-  }
-}
+/* ---------- Game Show Stage (spotlights and sunburst) ---------- */
 
 .bd-rays {
   position: absolute;
@@ -419,11 +388,6 @@
   background: #ff2d3f;
   box-shadow: 0 0 1.4cqw 0.4cqw #ff2d3f;
   animation: bd-blink 0.3s steps(2) infinite;
-}
-
-.stage--alarm .bd-led-wave {
-  background-image: radial-gradient(circle, rgba(255, 50, 70, 1) 0 0.17cqw, transparent 0.21cqw);
-  animation-duration: 1s;
 }
 
 .stage--alarm .bd-rays {

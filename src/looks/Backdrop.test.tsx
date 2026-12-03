@@ -34,10 +34,9 @@ describe('Backdrop', () => {
     expect(count(c, '.bd-string-bulb')).toBe(24);
   });
 
-  it('gameshow has the LED wall and rays', () => {
+  it('gameshow has only the spotlights and the rotating rays', () => {
     const c = backdropIn('gameshow');
-    expect(count(c, '.bd-led-base')).toBe(1);
-    expect(count(c, '.bd-led-wave')).toBe(1);
+    expect(count(c, '.bd-led-base, .bd-led-wave')).toBe(0);
     expect(count(c, '.bd-rays')).toBe(1);
     expect(count(c, '.bd-beam')).toBe(2);
     expect(count(c, '.bd-siren')).toBe(2);
