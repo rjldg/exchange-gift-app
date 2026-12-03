@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import type { RandomIndex } from '../../game/random';
+import { useLook } from '../../looks/LookContext';
+import { displayName } from '../../looks/looks';
 import type { SoundEngine } from '../../sound/sound';
 import { Wheel, type SpinRequest } from '../../wheel/Wheel';
 import './steal.css';
@@ -12,6 +14,7 @@ export interface StealOffProps {
   sound: SoundEngine;
   onLanded: (winner: string) => void;
   onSpinningChange?: (spinning: boolean) => void;
+  onSpinStart?: (durationMs: number) => void;
 }
 
 export function StealOff({
@@ -22,7 +25,9 @@ export function StealOff({
   sound,
   onLanded,
   onSpinningChange,
+  onSpinStart,
 }: StealOffProps) {
+  const look = useLook();
   const [spin, setSpin] = useState<SpinRequest | null>(null);
   const [spinning, setSpinning] = useState(false);
   const spinningRef = useRef(false);
@@ -38,6 +43,7 @@ export function StealOff({
     const index = random(contenders.length);
     const id = nextSpinIdRef.current++;
     setSpin({ id, index, durationMs: spinDurationMs });
+    onSpinStart?.(spinDurationMs);
   }
 
   function handleWheelLanded(index: number) {
@@ -60,7 +66,7 @@ export function StealOff({
           <ul className="steal-off-contenders">
             {contenders.map((name) => (
               <li key={name} className="steal-off-contender">
-                {name.toLocaleUpperCase()}
+                {displayName(look, name)}
               </li>
             ))}
           </ul>

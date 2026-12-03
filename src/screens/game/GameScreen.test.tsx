@@ -1,10 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import type { ReactNode } from 'react';
+import { burst } from '../../effects/confetti';
 import { applyAction, createGame } from '../../game/engine';
 import type { Action, GameState } from '../../game/types';
+import { LookProvider } from '../../looks/LookContext';
+import { LOOKS, type LookId } from '../../looks/looks';
 import { sequence, silentSound } from '../../test/fakes';
 import { GameScreen } from './GameScreen';
+
+vi.mock('../../effects/confetti', () => ({ burst: vi.fn() }));
 
 const P3 = ['Ana', 'Ben', 'Carla'];
 const play = (s: GameState, ...actions: Action[]) => actions.reduce(applyAction, s);
@@ -12,6 +18,7 @@ const play = (s: GameState, ...actions: Action[]) => actions.reduce(applyAction,
 function renderGame(
   state: GameState,
   overrides: Partial<Parameters<typeof GameScreen>[0]> = {},
+  look?: LookId,
 ) {
   const onAction = vi.fn();
   const onUndo = vi.fn();
@@ -31,6 +38,9 @@ function renderGame(
       onRestart={onRestart}
       {...overrides}
     />,
+    look
+      ? { wrapper: ({ children }: { children: ReactNode }) => <LookProvider look={look}>{children}</LookProvider> }
+      : undefined,
   );
   return { ...result, onAction, onUndo, onToggleMute, onRestart, sound };
 }
@@ -155,6 +165,39 @@ describe('GameScreen', () => {
     await user.click(screen.getByRole('button', { name: 'SPIN!' }));
     expect(onAction).toHaveBeenCalledWith({ type: 'stealOffLanded', winner: 'Carla' });
     expect(sound.stolen).toHaveBeenCalledTimes(1);
+  });
+
+  it("gift landing bursts confetti in the look's colours", async () => {
+    vi.mocked(burst).mockClear();
+    const user = userEvent.setup();
+    renderGame(play(createGame('Party', P3), { type: 'nameLanded', name: 'Ben' }), { random: sequence(0) });
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    expect(burst).toHaveBeenCalledWith('gift', LOOKS.gameshow.confetti, expect.any(Object));
+  });
+
+  it('names landing bursts too', async () => {
+    vi.mocked(burst).mockClear();
+    const user = userEvent.setup();
+    renderGame(createGame('Party', P3), { random: sequence(1) });
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    expect(burst).toHaveBeenCalledWith('gift', LOOKS.gameshow.confetti, expect.any(Object));
+  });
+
+  it('a steal sets off the alarm', () => {
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+      { type: 'steal', stealers: ['Carla'] },
+    );
+    const { container } = renderGame(state);
+    expect(container.querySelector('.stage')).toHaveClass('stage--alarm');
+  });
+
+  it("banner shows names in the look's case", () => {
+    renderGame(play(createGame('Party', P3), { type: 'nameLanded', name: 'Ben' }), {}, 'cozy');
+    expect(screen.getByText('Ben')).toBeInTheDocument();
+    expect(screen.queryByText('BEN')).not.toBeInTheDocument();
   });
 
   it('after a steal the victim spins again from STOLEN!', async () => {

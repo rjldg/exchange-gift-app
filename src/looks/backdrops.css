@@ -320,3 +320,117 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---------- Reactions: a landing flash and the steal alarm ---------- */
+
+.backdrop[data-backdrop='gameshow'] .bd-flash {
+  background: radial-gradient(45% 60% at 50% 40%, rgba(255, 240, 200, 0.55), rgba(255, 220, 150, 0.12) 60%, transparent);
+}
+
+.backdrop[data-backdrop='cozy'] .bd-flash {
+  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 220, 140, 0.55), rgba(255, 200, 90, 0.15) 60%, transparent);
+}
+
+.backdrop[data-backdrop='winter'] .bd-flash {
+  background: radial-gradient(60% 60% at 50% 45%, rgba(190, 215, 255, 0.5), rgba(140, 170, 255, 0.15) 60%, transparent);
+}
+
+.stage--land .bd-flash {
+  animation: bd-bloom 1s ease-out;
+}
+
+@keyframes bd-bloom {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Winter's string lights flash together when a wheel lands. */
+.stage--land .bd-string-bulb {
+  animation: bd-blink 0.18s steps(2) 5;
+}
+
+@keyframes bd-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.3;
+  }
+}
+
+.bd-alarm {
+  background: radial-gradient(70% 70% at 50% 50%, rgba(255, 30, 50, 0.55), rgba(160, 0, 20, 0.35) 70%, rgba(90, 0, 10, 0.2));
+}
+
+.stage--alarm .bd-alarm {
+  animation: bd-alarm 0.55s ease-in-out 4;
+}
+
+@keyframes bd-alarm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.stage--alarm .canvas,
+.stage--alarm .game-phone {
+  animation: bd-shake 0.45s ease-in-out 2;
+}
+
+@keyframes bd-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-0.6cqw, 0.2cqw);
+  }
+  40% {
+    transform: translate(0.6cqw, -0.2cqw);
+  }
+  60% {
+    transform: translate(-0.4cqw, 0.1cqw);
+  }
+  80% {
+    transform: translate(0.4cqw, 0);
+  }
+}
+
+/* Each look's own alarm touch. */
+.stage--alarm .bd-bokeh {
+  background: radial-gradient(circle, rgba(255, 70, 70, 0.7), rgba(255, 70, 70, 0) 70%);
+}
+
+.stage--alarm .bd-string-bulb {
+  background: #ff2d3f;
+  box-shadow: 0 0 1.4cqw 0.4cqw #ff2d3f;
+  animation: bd-blink 0.3s steps(2) infinite;
+}
+
+.stage--alarm .bd-led-wave {
+  background-image: radial-gradient(circle, rgba(255, 50, 70, 1) 0 0.17cqw, transparent 0.21cqw);
+  animation-duration: 1s;
+}
+
+.stage--alarm .bd-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 60, 70, 0.22) 0 5deg, transparent 5deg 12deg);
+}
+
+.stage--alarm .bd-siren {
+  opacity: 1;
+  animation-play-state: running;
+  transition: opacity 0.2s;
+}

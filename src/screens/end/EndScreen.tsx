@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { burst } from '../../effects/confetti';
 import type { GameState } from '../../game/types';
 import { Backdrop } from '../../looks/Backdrop';
+import { useLook } from '../../looks/LookContext';
 import type { SoundEngine } from '../../sound/sound';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import './EndScreen.css';
@@ -13,6 +14,7 @@ export interface EndScreenProps {
 }
 
 export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
+  const look = useLook();
   const [confirmNewGame, setConfirmNewGame] = useState(false);
   const celebratedRef = useRef(false);
 
@@ -20,8 +22,8 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
     if (celebratedRef.current) return;
     celebratedRef.current = true;
     sound.celebrate();
-    burst('finale');
-  }, [sound]);
+    burst('finale', look.confetti);
+  }, [sound, look]);
 
   const sortedClaims = useMemo(
     () => [...state.claims].sort((a, b) => a.gift - b.gift),

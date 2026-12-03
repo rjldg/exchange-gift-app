@@ -1,14 +1,34 @@
 import confetti from 'canvas-confetti';
 
-const CONFETTI_COLORS = ['#ffd84d', '#e63946', '#1d9a6c', '#ffffff'];
+export type BurstKind = 'gift' | 'finale' | 'sparkle';
 
-export function burst(kind: 'gift' | 'finale'): void {
+// Colours come from the active look; origin is a point on screen from 0 to 1 on each axis.
+export function burst(kind: BurstKind, colors: readonly string[], origin?: { x: number; y: number }): void {
+  const palette = [...colors];
+
   if (kind === 'gift') {
     void confetti({
       particleCount: 120,
       spread: 80,
-      origin: { x: 0.5, y: 0.5 },
-      colors: CONFETTI_COLORS,
+      origin: origin ?? { x: 0.5, y: 0.5 },
+      colors: palette,
+    });
+    return;
+  }
+
+  if (kind === 'sparkle') {
+    // A small, slow, short-lived puff where someone tapped the backdrop.
+    void confetti({
+      particleCount: 16,
+      spread: 360,
+      startVelocity: 9,
+      gravity: 0.35,
+      decay: 0.86,
+      ticks: 55,
+      scalar: 0.55,
+      shapes: ['circle'],
+      origin: origin ?? { x: 0.5, y: 0.5 },
+      colors: palette,
     });
     return;
   }
@@ -25,7 +45,7 @@ export function burst(kind: 'gift' | 'finale'): void {
         particleCount: 110,
         spread: 85,
         origin: { x: shot.x, y: 0.55 },
-        colors: CONFETTI_COLORS,
+        colors: palette,
       });
     }, shot.delayMs);
   }

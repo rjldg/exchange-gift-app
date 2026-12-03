@@ -4,6 +4,9 @@ import { eligibleStealers } from '../../game/engine';
 import { randomIndex, type RandomIndex } from '../../game/random';
 import type { Action, GameState } from '../../game/types';
 import { Backdrop } from '../../looks/Backdrop';
+import { useLook } from '../../looks/LookContext';
+import { displayName } from '../../looks/looks';
+import { useStageMotion } from '../../motion/useStageMotion';
 import type { SoundEngine } from '../../sound/sound';
 import { SPIN_DURATION_MS } from '../../wheel/spin';
 import { Wheel, type SpinRequest } from '../../wheel/Wheel';
@@ -47,6 +50,8 @@ export function GameScreen({
   onRestart,
 }: GameScreenProps) {
   const layout = useLayout();
+  const look = useLook();
+  const motion = useStageMotion();
   const [spin, setSpin] = useState<ActiveSpin | null>(null);
   const [stealOffSpinning, setStealOffSpinning] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -99,12 +104,26 @@ export function GameScreen({
     const index = random(count);
     const id = nextSpinIdRef.current++;
     setSpin({ wheel, request: { id, index, durationMs: spinDurationMs } });
+    motion.spinStarted(spinDurationMs);
+  }
+
+  // Confetti starts from the top of the wheel that just landed, as a fraction of the screen.
+  function wheelOrigin(variant: 'names' | 'gifts') {
+    const wheel = motion.stageRef.current?.querySelector(`[data-wheel="${variant}"]`);
+    if (!wheel) return undefined;
+    const box = wheel.getBoundingClientRect();
+    return {
+      x: (box.left + box.width / 2) / window.innerWidth,
+      y: (box.top + box.height * 0.15) / window.innerHeight,
+    };
   }
 
   function handleNamesLanded(index: number) {
     spinningRef.current = false;
     setSpin(null);
     sound.land();
+    motion.landed();
+    burst('gift', look.confetti, wheelOrigin('names'));
     const name = stateRef.current.namesWheel[index];
     onAction({ type: 'nameLanded', name });
   }
@@ -113,7 +132,8 @@ export function GameScreen({
     spinningRef.current = false;
     setSpin(null);
     sound.land();
-    burst('gift');
+    motion.landed();
+    burst('gift', look.confetti, wheelOrigin('gifts'));
     const gift = stateRef.current.giftWheel[index];
     onAction({ type: 'giftLanded', gift });
   }
@@ -162,7 +182,7 @@ export function GameScreen({
     bannerKicker = 'PICK A GIFT';
     bannerHeadline = (
       <>
-        <span className="game-who-name">{state.phase.player.toLocaleUpperCase()}</span>
+        <span className="game-who-name">{displayName(look, state.phase.player)}</span>
         <span className="game-who-sub">
           {state.phase.stolen ? 'spins again!' : 'is up! Spin for a gift'}
         </span>
@@ -172,7 +192,7 @@ export function GameScreen({
     bannerKicker = 'GIFT CLAIMED';
     bannerHeadline = (
       <>
-        <span className="game-who-name">{state.phase.player.toLocaleUpperCase()}</span>
+        <span className="game-who-name">{displayName(look, state.phase.player)}</span>
         <span className="game-who-sub">{`gets gift #${state.phase.gift}!`}</span>
       </>
     );
@@ -218,7 +238,7 @@ export function GameScreen({
   };
 
   return (
-    <div className={`stage game-stage game-stage--${layout}`}>
+    <div ref={motion.stageRef} className={`stage game-stage game-stage--${layout}`}>
       <Backdrop />
 
       {layout === 'tv' ? (
@@ -315,6 +335,7 @@ export function GameScreen({
               sound={sound}
               onLanded={handleStealOffLanded}
               onSpinningChange={setStealOffSpinning}
+              onSpinStart={motion.spinStarted}
             />
           )}
 
@@ -324,6 +345,7 @@ export function GameScreen({
               victim={state.phase.player}
               gift={state.phase.stolen.gift}
               onSpinAgain={handleSpinAgain}
+              onShown={motion.alarm}
             />
           )}
         </div>
@@ -418,6 +440,7 @@ export function GameScreen({
               sound={sound}
               onLanded={handleStealOffLanded}
               onSpinningChange={setStealOffSpinning}
+              onSpinStart={motion.spinStarted}
             />
           )}
 
@@ -427,6 +450,7 @@ export function GameScreen({
               victim={state.phase.player}
               gift={state.phase.stolen.gift}
               onSpinAgain={handleSpinAgain}
+              onShown={motion.alarm}
             />
           )}
         </div>
