@@ -1,0 +1,91 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { burst } from '../../effects/confetti';
+import type { GameState } from '../../game/types';
+import type { SoundEngine } from '../../sound/sound';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import './EndScreen.css';
+
+export interface EndScreenProps {
+  state: GameState;
+  sound: SoundEngine;
+  onNewGame: () => void;
+}
+
+export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
+  const [confirmNewGame, setConfirmNewGame] = useState(false);
+  const celebratedRef = useRef(false);
+
+  useEffect(() => {
+    if (celebratedRef.current) return;
+    celebratedRef.current = true;
+    sound.celebrate();
+    burst('finale');
+  }, [sound]);
+
+  const sortedClaims = useMemo(
+    () => [...state.claims].sort((a, b) => a.gift - b.gift),
+    [state.claims],
+  );
+
+  const colClass =
+    sortedClaims.length <= 5
+      ? ' end-list--cols-1'
+      : sortedClaims.length <= 12
+        ? ' end-list--cols-2'
+        : '';
+
+  return (
+    <div className="stage end-stage">
+      <div className="stage-beam stage-beam--left" aria-hidden="true" />
+      <div className="stage-beam stage-beam--right" aria-hidden="true" />
+      <div className="stage-floor" aria-hidden="true" />
+
+      <div className="canvas end-canvas">
+        <header className="end-header">
+          <div className="end-kicker">That&apos;s a wrap!</div>
+          <h1 className="end-title">{state.title}</h1>
+        </header>
+
+        <section className="end-card" aria-label="Results">
+          <h2 className="end-heading">WHO GOT WHAT</h2>
+          <ul className={`end-list${colClass}`}>
+            {sortedClaims.map((claim) => (
+              <li key={claim.gift} className="end-row" data-testid="result-row">
+                <span className="end-gift">{`#${claim.gift}`}</span>
+                <div className="end-player-wrap">
+                  <span className="end-player">{claim.player}</span>
+                  {claim.stoleFrom && (
+                    <span className="end-steal">{`stole from ${claim.stoleFrom}`}</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <footer className="end-footer">
+          <button
+            type="button"
+            className="btn-red end-new-btn"
+            onClick={() => setConfirmNewGame(true)}
+          >
+            NEW GAME
+          </button>
+        </footer>
+      </div>
+
+      {confirmNewGame && (
+        <ConfirmDialog
+          title="Start a new game?"
+          body="This clears the results. The players list stays."
+          confirmLabel="NEW GAME"
+          onConfirm={() => {
+            setConfirmNewGame(false);
+            onNewGame();
+          }}
+          onCancel={() => setConfirmNewGame(false)}
+        />
+      )}
+    </div>
+  );
+}
