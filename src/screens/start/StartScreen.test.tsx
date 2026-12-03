@@ -9,7 +9,7 @@ function renderStart(overrides: Partial<Parameters<typeof StartScreen>[0]> = {})
   const onResume = vi.fn();
   const onDraftChange = vi.fn();
   const props = {
-    initialTitle: 'Gift Exchange',
+    initialTitle: 'Exchange Gift',
     initialPlayers: [...SAMPLE_NAMES],
     canResume: false,
     onDraftChange,
@@ -24,7 +24,7 @@ function renderStart(overrides: Partial<Parameters<typeof StartScreen>[0]> = {})
 describe('StartScreen', () => {
   it('shows the default title and 25 sample players', () => {
     renderStart();
-    expect(screen.getByLabelText('Game title')).toHaveValue('Gift Exchange');
+    expect(screen.getByLabelText('Game title')).toHaveValue('Exchange Gift');
     expect(screen.getByText(/25 players/)).toBeInTheDocument();
     expect(screen.getByText('1–25')).toBeInTheDocument();
   });
@@ -100,7 +100,7 @@ describe('StartScreen', () => {
     await user.clear(screen.getByLabelText('Game title'));
     await user.click(screen.getByRole('button', { name: 'START GAME' }));
 
-    expect(onStart).toHaveBeenCalledWith('Gift Exchange', [...SAMPLE_NAMES]);
+    expect(onStart).toHaveBeenCalledWith('Exchange Gift', [...SAMPLE_NAMES]);
   });
 
   it('asks before replacing a saved game', async () => {
@@ -112,7 +112,7 @@ describe('StartScreen', () => {
     expect(onStart).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'START NEW GAME' }));
-    expect(onStart).toHaveBeenCalledWith('Gift Exchange', [...SAMPLE_NAMES]);
+    expect(onStart).toHaveBeenCalledWith('Exchange Gift', [...SAMPLE_NAMES]);
   });
 
   it('resume link only with a saved game', async () => {
@@ -131,7 +131,7 @@ describe('StartScreen', () => {
     await user.type(screen.getByLabelText('Add a player'), 'Zoe{Enter}');
 
     expect(onDraftChange).toHaveBeenLastCalledWith({
-      title: 'Gift Exchange',
+      title: 'Exchange Gift',
       players: [...SAMPLE_NAMES, 'Zoe'],
     });
   });
