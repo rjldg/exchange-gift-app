@@ -1,0 +1,576 @@
+@keyframes steal-siren {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- StealPicker (Frame 2 TV / Phone bottom sheet) ---------- */
+.steal-picker-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(14, 1, 4, 0.55);
+}
+
+.steal-picker-modal {
+  position: absolute;
+  left: calc(var(--u) * 11);
+  right: calc(var(--u) * 11);
+  top: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 5);
+  border-radius: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.8);
+  background: linear-gradient(#3a0610, #1c0307);
+  border: calc(var(--u) * 0.35) solid var(--gold);
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.3);
+}
+
+.steal-picker-handle {
+  display: none;
+}
+
+.steal-picker-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 3);
+  color: var(--gold);
+  line-height: 1.05;
+}
+
+.steal-picker-sub {
+  margin: 0;
+  font-size: calc(var(--u) * 1.3);
+  font-weight: 600;
+  color: var(--pale);
+}
+
+.steal-picker-search {
+  width: 100%;
+  font-size: calc(var(--u) * 1.3);
+  font-weight: 600;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.4);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 216, 77, 0.38);
+  color: var(--cream);
+}
+
+.steal-picker-search::placeholder {
+  color: rgba(255, 244, 220, 0.6);
+}
+
+.steal-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: calc(var(--u) * 0.8);
+  overflow-y: auto;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  padding: calc(var(--u) * 0.2) 0;
+}
+
+.steal-chip {
+  font-size: calc(var(--u) * 1.3);
+  font-weight: 700;
+  text-align: center;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 0.5);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--cream);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.steal-chip:hover {
+  border-color: rgba(255, 216, 77, 0.7);
+}
+
+.steal-chip--selected {
+  background: var(--gold);
+  color: var(--red-deep);
+  border-color: var(--gold);
+  box-shadow: 0 0 calc(var(--u) * 1.4) rgba(255, 216, 77, 0.6);
+}
+
+.steal-chip--selected::before {
+  content: '\2713  ';
+}
+
+.steal-picker-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1.2);
+}
+
+.steal-picker-count {
+  font-size: calc(var(--u) * 1.4);
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.steal-picker-actions {
+  display: flex;
+  gap: calc(var(--u) * 1);
+  align-items: center;
+}
+
+.steal-picker-cancel {
+  font-size: calc(var(--u) * 1.3);
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 2);
+}
+
+.steal-picker-confirm {
+  font-size: calc(var(--u) * 2);
+  padding: calc(var(--u) * 0.85) calc(var(--u) * 2.5);
+}
+
+/* ---------- StealOff (Frame 3 TV / Phone full screen) ---------- */
+.steal-off {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+}
+
+.steal-off-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 2.2);
+  text-align: center;
+  z-index: 4;
+}
+
+.steal-off-kicker {
+  font-size: calc(var(--u) * 1.3);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--pale);
+}
+
+.steal-off-headline {
+  margin: calc(var(--u) * 0.4) 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.2);
+  line-height: 0.95;
+  color: #ffffff;
+  text-shadow:
+    0 calc(var(--u) * 0.35) 0 var(--red),
+    0 calc(var(--u) * 0.7) 0 #6d0a18,
+    0 0 calc(var(--u) * 3) rgba(255, 60, 80, 0.85);
+}
+
+.steal-off-body {
+  position: absolute;
+  inset: 0;
+}
+
+.steal-off-side-left {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  top: calc(var(--u) * 19);
+  width: calc(var(--u) * 20);
+  text-align: center;
+  z-index: 4;
+}
+
+.steal-off-side-heading {
+  margin: 0 0 calc(var(--u) * 1);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 1.25);
+  color: var(--pale);
+  letter-spacing: 0.08em;
+}
+
+.steal-off-contenders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+}
+
+.steal-off-contender {
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 2.3);
+  color: #ffffff;
+  line-height: 1.1;
+  word-break: break-word;
+}
+
+.steal-off-wheel-wrap {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 12);
+  width: calc(var(--u) * 36.5);
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.steal-off-side-right {
+  position: absolute;
+  right: calc(var(--u) * 6);
+  top: calc(var(--u) * 20);
+  width: calc(var(--u) * 20);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: calc(var(--u) * 1.5);
+  z-index: 4;
+}
+
+.steal-off-spin-btn {
+  width: calc(var(--u) * 12);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--u) * 2.2);
+  padding: 0;
+  background: radial-gradient(circle at 35% 30%, #ff5a6a, var(--red));
+  border-width: calc(var(--u) * 0.35);
+}
+
+.steal-off-note {
+  margin: 0;
+  font-size: calc(var(--u) * 1.2);
+  font-weight: 600;
+  color: var(--pale);
+  line-height: 1.4;
+}
+
+/* ---------- StolenOverlay (Frame 4 TV / Phone) ---------- */
+.stolen-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 2, 5, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.stolen-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 70% at 50% 45%,
+    rgba(255, 40, 60, 0.55),
+    rgba(120, 0, 15, 0.2) 60%,
+    transparent
+  );
+}
+
+.stolen-siren {
+  position: absolute;
+  top: calc(var(--u) * -10);
+  width: calc(var(--u) * 32);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation: steal-siren 1.6s linear infinite;
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 50, 60, 0),
+    rgba(255, 50, 60, 0.55) 10%,
+    rgba(255, 50, 60, 0) 22%,
+    rgba(255, 210, 80, 0) 50%,
+    rgba(255, 210, 80, 0.5) 60%,
+    rgba(255, 210, 80, 0) 72%
+  );
+}
+
+.stolen-siren--left {
+  left: calc(var(--u) * -10);
+}
+
+.stolen-siren--right {
+  right: calc(var(--u) * -10);
+  animation-direction: reverse;
+}
+
+.stolen-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: calc(var(--u) * 2.4);
+  padding: 0 calc(var(--u) * 4);
+}
+
+.stolen-stamp {
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 9.5);
+  line-height: 1;
+  color: #ffffff;
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 3);
+  border: calc(var(--u) * 0.7) solid #ffffff;
+  border-radius: calc(var(--u) * 1.6);
+  transform: rotate(-7deg);
+  text-shadow:
+    0 calc(var(--u) * 0.5) 0 var(--red),
+    0 calc(var(--u) * 1) 0 #6d0a18;
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.5) var(--red),
+    0 calc(var(--u) * 2) calc(var(--u) * 5) rgba(0, 0, 0, 0.6);
+  background: rgba(197, 16, 42, 0.35);
+}
+
+.stolen-line {
+  margin: 0;
+  font-size: calc(var(--u) * 2.5);
+  font-weight: 800;
+  color: var(--gold);
+  text-shadow: 0 calc(var(--u) * 0.25) calc(var(--u) * 0.8) rgba(0, 0, 0, 0.75);
+}
+
+.stolen-again {
+  font-size: calc(var(--u) * 2.6);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 4);
+  white-space: nowrap;
+}
+
+/* ---------- Phone overrides ---------- */
+@media (max-width: 899.98px), (orientation: portrait) {
+  .steal-picker-backdrop {
+    position: fixed;
+    z-index: 60;
+  }
+
+  .steal-picker-modal {
+    left: 0;
+    right: 0;
+    top: 14%;
+    bottom: 0;
+    border-radius: 24px 24px 0 0;
+    border: 0;
+    border-top: 4px solid var(--gold);
+    padding: 14px 18px 20px;
+    gap: 12px;
+  }
+
+  .steal-picker-handle {
+    display: block;
+    width: 48px;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 216, 77, 0.55);
+    margin: 0 auto 2px;
+    flex-shrink: 0;
+  }
+
+  .steal-picker-title {
+    font-size: 22px;
+    text-align: center;
+  }
+
+  .steal-picker-sub {
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .steal-picker-search {
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+
+  .steal-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .steal-chip {
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+
+  .steal-picker-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .steal-picker-count {
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .steal-picker-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .steal-picker-cancel {
+    font-size: 14px;
+    padding: 12px 16px;
+  }
+
+  .steal-picker-confirm {
+    flex: 1;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-width: 3px;
+  }
+
+  /* Phone StealOff full screen */
+  .steal-off {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 18px 20px;
+    gap: 12px;
+    overflow-y: auto;
+    background: radial-gradient(
+      130% 100% at 50% 0%,
+      var(--velvet-top) 0%,
+      var(--velvet-mid) 45%,
+      var(--velvet-bot) 100%
+    );
+  }
+
+  .steal-off-banner {
+    position: static;
+  }
+
+  .steal-off-kicker {
+    font-size: 12px;
+  }
+
+  .steal-off-headline {
+    font-size: 36px;
+    text-shadow: 0 3px 0 var(--red), 0 6px 0 #6d0a18, 0 0 18px rgba(255, 60, 80, 0.8);
+  }
+
+  .steal-off-body {
+    position: static;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .steal-off-wheel-wrap {
+    position: static;
+    transform: none;
+    width: min(82vw, 340px);
+    order: 1;
+  }
+
+  .steal-off-side-right {
+    position: static;
+    width: 100%;
+    gap: 10px;
+    order: 2;
+  }
+
+  .steal-off-spin-btn {
+    width: 100%;
+    aspect-ratio: auto;
+    border-radius: 9999px;
+    font-size: 24px;
+    padding: 12px 0;
+    border-width: 4px;
+  }
+
+  .steal-off-note {
+    font-size: 13px;
+  }
+
+  .steal-off-side-left {
+    position: static;
+    width: 100%;
+    order: 3;
+  }
+
+  .steal-off-side-heading {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .steal-off-contenders {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+  }
+
+  .steal-off-contender {
+    font-size: 16px;
+  }
+
+  /* Phone StolenOverlay */
+  .stolen-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+  }
+
+  .stolen-siren {
+    top: -90px;
+    width: 240px;
+  }
+
+  .stolen-siren--left {
+    left: -90px;
+  }
+
+  .stolen-siren--right {
+    right: -90px;
+  }
+
+  .stolen-content {
+    gap: 20px;
+    padding: 0 20px;
+  }
+
+  .stolen-stamp {
+    font-size: clamp(44px, 14vw, 68px);
+    padding: 8px 20px;
+    border-width: 5px;
+    border-radius: 14px;
+    text-shadow: 0 4px 0 var(--red), 0 8px 0 #6d0a18;
+    box-shadow: 0 0 0 4px var(--red), 0 12px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .stolen-line {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .stolen-again {
+    font-size: 20px;
+    padding: 12px 24px;
+    white-space: normal;
+    width: 100%;
+    max-width: 340px;
+    border-width: 4px;
+  }
+}

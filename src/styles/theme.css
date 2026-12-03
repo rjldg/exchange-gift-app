@@ -1,0 +1,254 @@
+:root {
+  --gold: #ffd84d;
+  --gold-dim: #f4c430;
+  --cream: #fff4dc;
+  --pale: #ffe9b0;
+  --red: #c5102a;
+  --red-bright: #ff3b4f;
+  --red-deep: #7a0816;
+  --velvet-top: #a3182b;
+  --velvet-mid: #5e0b17;
+  --velvet-bot: #1c0307;
+  --font-display: 'Bungee', sans-serif;
+  --font-body: 'Montserrat', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--velvet-bot);
+  color: var(--cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+  html,
+  body,
+  #root {
+    overflow: hidden;
+  }
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Full-viewport TV stage with container query units */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  font-family: var(--font-body);
+  background: radial-gradient(
+    130% 100% at 50% 0%,
+    var(--velvet-top) 0%,
+    var(--velvet-mid) 45%,
+    var(--velvet-bot) 100%
+  );
+}
+
+.stage-beam {
+  position: absolute;
+  top: -5%;
+  width: 34%;
+  height: 120%;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  mix-blend-mode: screen;
+  background: linear-gradient(180deg, rgba(255, 236, 190, 0.26), rgba(255, 236, 190, 0) 85%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+}
+
+.stage-beam--left {
+  left: -6%;
+  transform: rotate(-24deg);
+}
+
+.stage-beam--right {
+  right: -6%;
+  transform: rotate(24deg);
+}
+
+.stage-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.5));
+}
+
+/* 16:9 virtual canvas sized with --u; nothing inside may set container-type */
+.canvas {
+  --u: min(1cqw, calc(100cqh / 56.25));
+  position: relative;
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 56.25);
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* Buttons matching the Game Show mockups */
+.btn-red {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--red-bright), var(--red));
+  border: 0.22em solid var(--gold);
+  border-radius: 9999px;
+  box-shadow: 0 0.24em 0 var(--red-deep), 0 0.45em 0.9em rgba(0, 0, 0, 0.5);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+  user-select: none;
+}
+
+.btn-red:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.btn-red:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+}
+
+.btn-red:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+}
+
+.btn-ghost {
+  font-family: var(--font-body);
+  font-weight: 800;
+  color: var(--pale);
+  border: 1px solid rgba(255, 216, 77, 0.6);
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.28);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+  user-select: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 216, 77, 0.14);
+  border-color: var(--gold);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Shared ConfirmDialog & fatal error overlay */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(12, 1, 4, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-card {
+  width: min(480px, 100%);
+  padding: 28px 30px;
+  border-radius: 20px;
+  background: linear-gradient(#3a0610, #1c0307);
+  border: 3px solid var(--gold);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.dialog-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 3vw, 28px);
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.dialog-body {
+  margin: 0;
+  font-size: clamp(14px, 1.6vw, 17px);
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1.45;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.dialog-actions .btn-ghost {
+  font-size: 14px;
+  padding: 11px 22px;
+}
+
+.dialog-actions .btn-red {
+  font-size: 16px;
+  padding: 10px 26px;
+  border-width: 3px;
+}
+
+.notice-banner {
+  background: rgba(255, 216, 77, 0.16);
+  border: 1px solid rgba(255, 216, 77, 0.7);
+  border-radius: 9999px;
+  color: var(--gold);
+  font-weight: 700;
+  text-align: center;
+}
+
+.fatal-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(
+    130% 100% at 50% 0%,
+    var(--velvet-top) 0%,
+    var(--velvet-mid) 45%,
+    var(--velvet-bot) 100%
+  );
+}

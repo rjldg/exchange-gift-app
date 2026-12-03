@@ -1,0 +1,145 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  .ss-wrap { max-width: 1120px; margin: 0 auto; }
+  .ss-row { display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .ss-row figure { margin: 0; }
+  .ss-row figcaption { margin-top: .6rem; font-size: .88rem; color: var(--text-secondary); }
+  .ss-row figcaption b { color: var(--text-primary); }
+  .tvfig { flex: 1 1 640px; max-width: 760px; }
+  .ss-note { margin-top: 2rem; padding: 1rem 1.25rem; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border); font-size: .9rem; }
+  .ss-note li { margin: .3rem 0 .3rem 1.2rem; }
+
+  .sc { position: relative; overflow: hidden; container-type: inline-size; isolation: isolate; color: #fff4dc; font-family: 'Montserrat', sans-serif;
+    background: radial-gradient(130% 100% at 50% 0%, #a3182b 0%, #5e0b17 45%, #1c0307 100%); border-radius: 10px; }
+  .tv { aspect-ratio: 16 / 9; }
+  .beam { position: absolute; top: -5%; width: 34cqw; height: 120%; z-index: 0; transform-origin: 50% 0; mix-blend-mode: screen;
+    background: linear-gradient(180deg, rgba(255,236,190,.26), rgba(255,236,190,0) 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+  .beam.l { left: -6cqw; transform: rotate(-24deg); }
+  .beam.r { right: -6cqw; transform: rotate(24deg); }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 25%; z-index: 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.5)); }
+
+  .kick { font-size: 1.3cqw; letter-spacing: .3em; text-transform: uppercase; color: #ffe9b0; }
+  .titlebox { display: inline-flex; align-items: center; gap: 1.4cqw; border: .25cqw dashed rgba(255,216,77,.7); border-radius: 1.4cqw; padding: .6cqw 2.2cqw;
+    background: rgba(0,0,0,.18); }
+  .titlebox .t { font-family: 'Bungee', sans-serif; font-size: 5.4cqw; line-height: 1; color: #ffd84d;
+    text-shadow: 0 .35cqw 0 #b0122a, 0 .7cqw 0 #6d0a18, 0 1cqw 1.6cqw rgba(0,0,0,.5); }
+  .titlebox .pen { font-size: 2.2cqw; color: #ffe9b0; }
+  .hint { font-size: 1.1cqw; color: rgba(255,233,176,.75); margin-top: .7cqw; }
+
+  .tv .top { position: absolute; left: 0; right: 0; top: 3cqw; text-align: center; z-index: 2; }
+  .tv .top .kick { margin-bottom: 1cqw; }
+  .cardx { background: rgba(0,0,0,.3); border: 1px solid rgba(255,216,77,.4); border-radius: 1.6cqw; padding: 1.6cqw 2cqw; }
+  .cardx h4 { font-family: 'Bungee', sans-serif; font-weight: 400; font-size: 1.5cqw; color: #ffd84d; letter-spacing: .06em; display: flex; justify-content: space-between; }
+  .cardx h4 span { color: #ffe9b0; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.1cqw; letter-spacing: 0; }
+  .addbox { margin: 1.1cqw 0; font-size: 1.15cqw; padding: .8cqw 1.3cqw; border-radius: 99cqw; background: rgba(255,255,255,.08); border: 1px solid rgba(255,216,77,.35); color: rgba(255,244,220,.65); }
+  .chipsgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .65cqw; }
+  .pchip { font-size: 1.15cqw; font-weight: 700; padding: .55cqw .9cqw; border-radius: 99cqw; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    display: flex; justify-content: space-between; align-items: center; }
+  .pchip i { font-style: normal; opacity: .5; font-size: 1cqw; }
+  .tv .players { position: absolute; left: 4cqw; width: 58cqw; top: 17.5cqw; bottom: 3.5cqw; z-index: 2; }
+  .tv .gifts { position: absolute; right: 4cqw; width: 30cqw; top: 17.5cqw; bottom: 3.5cqw; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.2cqw; }
+  .tv .gifts .big { font-family: 'Bungee', sans-serif; font-size: 6cqw; color: #fff; line-height: 1; margin-top: .6cqw; }
+  .tv .gifts .big small { display: block; font-size: 1.3cqw; color: #ffe9b0; margin-top: .6cqw; letter-spacing: .1em; }
+  .tv .gifts p { font-size: 1.2cqw; color: #ffe9b0; }
+  .startbtn { font-family: 'Bungee', sans-serif; color: #fff; background: linear-gradient(180deg, #ff3b4f, #c5102a); border: .35cqw solid #ffd84d;
+    border-radius: 99cqw; box-shadow: 0 .6cqw 0 #7a0816, 0 1.2cqw 2.4cqw rgba(0,0,0,.5); text-align: center; }
+  .tv .startbtn { font-size: 2.6cqw; padding: 1.1cqw 3.4cqw; margin-top: auto; }
+  .resume { font-size: 1.1cqw; font-weight: 800; color: #ffe9b0; text-decoration: underline; text-underline-offset: .3cqw; }
+
+  .phone { width: 300px; aspect-ratio: 9 / 19; border-radius: 34px; border: 9px solid #0d0d0f; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .phone .inner { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3cqw; padding: 7cqw 5cqw 5cqw; text-align: center; }
+  .phone .kick { font-size: 3.2cqw; }
+  .phone .titlebox { max-width: 100%; border-width: .7cqw; border-radius: 3cqw; padding: 1.6cqw 4cqw; gap: 3cqw; }
+  .phone .titlebox .t { font-size: 8.4cqw; text-align: center; }
+  .phone .titlebox .pen { font-size: 5cqw; }
+  .phone .hint { font-size: 3cqw; margin-top: -1cqw; }
+  .phone .cardx { width: 100%; border-radius: 4cqw; padding: 3.4cqw 4cqw; text-align: left; }
+  .phone .cardx h4 { font-size: 4cqw; }
+  .phone .cardx h4 span { font-size: 3.2cqw; }
+  .phone .addbox { font-size: 3.4cqw; padding: 2.2cqw 3.4cqw; margin: 2.4cqw 0; }
+  .phone .chipsgrid { grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; max-height: 54cqw; overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+  .phone .pchip { font-size: 3.3cqw; padding: 1.6cqw 2.4cqw; }
+  .phone .pchip i { font-size: 2.8cqw; }
+  .phone .giftline { font-size: 3.4cqw; color: #ffe9b0; }
+  .phone .giftline b { font-family: 'Bungee', sans-serif; font-weight: 400; color: #fff; }
+  .phone .startbtn { margin-top: auto; width: 100%; font-size: 6.4cqw; padding: 3cqw 0; border-width: 1cqw; }
+</style>
+
+<div class="ss-wrap">
+  <h2>Start screen: name your game, then add players</h2>
+  <p class="subtitle">This is the first thing you see. The title is editable and starts as "Gift Exchange". The players list starts with the 25 sample names, so you can swap in the real ones on the night.</p>
+
+  <div class="ss-row">
+    <figure class="tvfig">
+      <div class="sc tv">
+        <div class="beam l"></div><div class="beam r"></div><div class="floor"></div>
+        <div class="top">
+          <div class="kick">Set up your game</div>
+          <div class="titlebox"><span class="t">GIFT EXCHANGE</span><span class="pen">&#9998;</span></div>
+          <div class="hint">Tap the title to rename it, e.g. "Office Christmas Party 2026"</div>
+        </div>
+        <div class="players cardx">
+          <h4>PLAYERS <span>25 players &middot; tap &times; to remove</span></h4>
+          <div class="addbox">+ Type a name and press Enter, or paste a whole list</div>
+          <div class="chipsgrid" data-chips></div>
+        </div>
+        <div class="gifts cardx">
+          <h4 style="justify-content:center">GIFTS</h4>
+          <div class="big">1&ndash;25<small>ONE PER PLAYER</small></div>
+          <p>Write these numbers on the gifts before you start.</p>
+          <div class="startbtn">START GAME</div>
+          <div class="resume">Resume the game in progress</div>
+        </div>
+      </div>
+      <figcaption><b>TV.</b> The title is big at the top. Players are on the left, and the gift numbers update as you add or remove names. The "Resume" link only shows up if a game was interrupted, e.g. by a refresh.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="sc phone">
+        <div class="floor"></div>
+        <div class="inner">
+          <div class="kick">Set up your game</div>
+          <div class="titlebox"><span class="t">GIFT EXCHANGE</span><span class="pen">&#9998;</span></div>
+          <div class="hint">Tap to rename</div>
+          <div class="cardx">
+            <h4>PLAYERS <span>25</span></h4>
+            <div class="addbox">+ Add a name, or paste a list</div>
+            <div class="chipsgrid" data-chips></div>
+          </div>
+          <div class="giftline">Gifts numbered <b>1&ndash;25</b></div>
+          <div class="startbtn">START GAME</div>
+        </div>
+      </div>
+      <figcaption><b>Phone.</b> The same pieces, stacked. The player list scrolls.</figcaption>
+    </figure>
+  </div>
+
+  <div class="ss-note">
+    <b>Where the title shows up (my call):</b>
+    <ul>
+      <li>Big on this start screen and on the end screen ("who got what").</li>
+      <li>Small in the top-left corner during the game, so the wheels and banner keep the space. It's also the browser tab name.</li>
+      <li>Up to about 40 characters, so it always fits on one or two lines.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function () {
+  const NAMES = ['Ana','Ben','Carla','Dan','Ella','Felix','Gabby','Hannah','Ivan','Jasmine','Kyle','Lia','Miguel',
+                 'Nina','Oscar','Paula','Quinn','Rafael','Sofia','Tom','Uma','Vince','Wendy','Xander','Yumi'];
+  document.querySelectorAll('[data-chips]').forEach(grid => {
+    NAMES.forEach(n => {
+      const c = document.createElement('span');
+      c.className = 'pchip';
+      c.innerHTML = `<span></span><i>&times;</i>`;
+      c.firstChild.textContent = n;
+      grid.appendChild(c);
+    });
+  });
+})();
+</script>

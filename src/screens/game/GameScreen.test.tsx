@@ -1,0 +1,265 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { applyAction, createGame } from '../../game/engine';
+import type { Action, GameState } from '../../game/types';
+import { sequence, silentSound } from '../../test/fakes';
+import { GameScreen } from './GameScreen';
+
+const P3 = ['Ana', 'Ben', 'Carla'];
+const play = (s: GameState, ...actions: Action[]) => actions.reduce(applyAction, s);
+
+function renderGame(
+  state: GameState,
+  overrides: Partial<Parameters<typeof GameScreen>[0]> = {},
+) {
+  const onAction = vi.fn();
+  const onUndo = vi.fn();
+  const onToggleMute = vi.fn();
+  const onRestart = vi.fn();
+  const sound = silentSound();
+  const result = render(
+    <GameScreen
+      state={state}
+      canUndo={false}
+      muted={false}
+      sound={sound}
+      spinDurationMs={0}
+      onAction={onAction}
+      onUndo={onUndo}
+      onToggleMute={onToggleMute}
+      onRestart={onRestart}
+      {...overrides}
+    />,
+  );
+  return { ...result, onAction, onUndo, onToggleMute, onRestart, sound };
+}
+
+describe('GameScreen', () => {
+  const originalMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("pick-a-name shows WHO'S NEXT? with the names wheel lit", () => {
+    const { container } = renderGame(createGame('Party', P3));
+    expect(screen.getByText("WHO'S NEXT?")).toBeInTheDocument();
+    expect(container.querySelector('[data-wheel="names"]')).toHaveAttribute('data-lit', 'true');
+    expect(container.querySelector('[data-wheel="gifts"]')).toHaveAttribute('data-lit', 'false');
+    expect(screen.getByText('NAMES · 3 LEFT')).toBeInTheDocument();
+    expect(screen.getByText('GIFTS · 3 LEFT')).toBeInTheDocument();
+  });
+
+  it('spinning the names wheel reports the chosen name', async () => {
+    const user = userEvent.setup();
+    const { onAction, sound } = renderGame(createGame('Party', P3), { random: sequence(1) });
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'nameLanded', name: 'Ben' });
+    expect(sound.land).toHaveBeenCalledTimes(1);
+  });
+
+  it('pick-a-gift spins the gift wheel', async () => {
+    const user = userEvent.setup();
+    const state = play(createGame('Party', P3), { type: 'nameLanded', name: 'Ben' });
+    const { onAction } = renderGame(state, { random: sequence(2) });
+    expect(screen.getByText('BEN')).toBeInTheDocument();
+    expect(screen.getByText('is up! Spin for a gift')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'giftLanded', gift: 3 });
+  });
+
+  it('ignores a second SPIN! while turning', async () => {
+    const user = userEvent.setup();
+    const { onAction } = renderGame(createGame('Party', P3), {
+      canUndo: true,
+      random: sequence(0, 1),
+      spinDurationMs: 200,
+    });
+
+    await user.dblClick(screen.getByRole('button', { name: 'SPIN!' }));
+
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(screen.getByRole('menuitem', { name: 'Add player' })).toBeDisabled();
+
+    await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1), { timeout: 1500 });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('steal window offers STEAL! and NO STEAL', async () => {
+    const user = userEvent.setup();
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+    );
+    const { onAction } = renderGame(state);
+    expect(screen.getByText('#2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'STEAL!' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'NO STEAL ▸ NEXT NAME' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'noSteal' });
+  });
+
+  it('last gift: no STEAL!, SEE RESULTS instead', async () => {
+    const user = userEvent.setup();
+    const state = play(
+      createGame('Party', ['Ana', 'Ben']),
+      { type: 'nameLanded', name: 'Ana' },
+      { type: 'giftLanded', gift: 1 },
+      { type: 'noSteal' },
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+    );
+    const { onAction } = renderGame(state);
+    expect(screen.queryByRole('button', { name: 'STEAL!' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'SEE RESULTS ▸' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'noSteal' });
+  });
+
+  it('STEAL! picks one stealer from those still on the wheel', async () => {
+    const user = userEvent.setup();
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+    );
+    const { onAction, sound } = renderGame(state);
+
+    await user.click(screen.getByRole('button', { name: 'STEAL!' }));
+    expect(screen.getByRole('button', { name: 'Ana' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Carla' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ben' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Carla' }));
+    await user.click(screen.getByRole('button', { name: 'CARLA STEALS #2!' }));
+
+    expect(onAction).toHaveBeenCalledWith({ type: 'steal', stealers: ['Carla'] });
+    expect(sound.stolen).toHaveBeenCalledTimes(1);
+  });
+
+  it('steal-off phase reports the winner', async () => {
+    const user = userEvent.setup();
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+      { type: 'steal', stealers: ['Ana', 'Carla'] },
+    );
+    const { onAction, sound } = renderGame(state, { random: sequence(1) });
+    expect(screen.getByText('STEAL-OFF!')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'stealOffLanded', winner: 'Carla' });
+    expect(sound.stolen).toHaveBeenCalledTimes(1);
+  });
+
+  it('after a steal the victim spins again from STOLEN!', async () => {
+    const user = userEvent.setup();
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+      { type: 'steal', stealers: ['Carla'] },
+    );
+    const { onAction } = renderGame(state, { random: sequence(0) });
+    expect(screen.getByText('STOLEN!')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'BEN, SPIN AGAIN!' }));
+    expect(screen.queryByText('STOLEN!')).not.toBeInTheDocument();
+    expect(onAction).toHaveBeenCalledWith({ type: 'giftLanded', gift: state.giftWheel[0] });
+  });
+
+  it('undo, mute and add player', async () => {
+    const user = userEvent.setup();
+    const state = createGame('Party', P3);
+    const { rerender, onUndo, onToggleMute, onAction, sound } = renderGame(state, {
+      canUndo: false,
+    });
+
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+
+    rerender(
+      <GameScreen
+        state={state}
+        canUndo={true}
+        muted={false}
+        sound={sound}
+        spinDurationMs={0}
+        onAction={onAction}
+        onUndo={onUndo}
+        onToggleMute={onToggleMute}
+        onRestart={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onUndo).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Mute sound' }));
+    expect(onToggleMute).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Add player' }));
+
+    const input = screen.getByLabelText('Player name');
+    await user.type(input, 'ana');
+    await user.click(screen.getByRole('button', { name: 'ADD' }));
+    expect(screen.getByText('Ana is already in, so add a last initial.')).toBeInTheDocument();
+    expect(onAction).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    await user.type(input, 'Zoe');
+    await user.click(screen.getByRole('button', { name: 'ADD' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'addPlayer', name: 'Zoe' });
+    expect(screen.getByText('Zoe is in! Write #4 on their gift.')).toBeInTheDocument();
+  });
+
+  it('restart asks first', async () => {
+    const user = userEvent.setup();
+    const { onRestart } = renderGame(createGame('Party', P3));
+
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Restart game' }));
+    expect(screen.getByRole('dialog', { name: 'Restart the game?' })).toBeInTheDocument();
+    expect(onRestart).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'RESTART' }));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+  });
+
+  it('ticker shows claims with steal notes', () => {
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+      { type: 'steal', stealers: ['Carla'] },
+    );
+    renderGame(state);
+    expect(screen.getByText('Carla #2 (stole from Ben)')).toBeInTheDocument();
+  });
+
+  it('phone layout shows one wheel and a claims drawer', () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      media: '',
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    });
+    const state = play(
+      createGame('Party', P3),
+      { type: 'nameLanded', name: 'Ben' },
+      { type: 'giftLanded', gift: 2 },
+    );
+    const { container } = renderGame(state);
+    expect(container.querySelectorAll('[data-wheel]')).toHaveLength(1);
+    expect(screen.getByText('Claimed so far (1)')).toBeInTheDocument();
+  });
+});

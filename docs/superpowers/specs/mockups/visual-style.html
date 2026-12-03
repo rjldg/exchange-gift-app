@@ -1,0 +1,284 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;600;700&family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+
+<style>
+  .vs-wrap { max-width: 1040px; margin: 0 auto; }
+  .vs-wrap .cards { grid-template-columns: 1fr; gap: 1.75rem; }
+  .vs-wrap .card:hover { transform: none; }
+  .vs-note { margin-top: 1.5rem; color: var(--text-secondary); font-size: .9rem; }
+
+  .scene { position: relative; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; isolation: isolate; }
+  .scene > * { position: absolute; }
+  .wheel-wrap { left: 6cqw; top: 50%; width: 44cqw; aspect-ratio: 1; transform: translateY(-50%); z-index: 3; }
+  .wheel { position: absolute; inset: 0; border-radius: 50%; transition: transform 5.5s cubic-bezier(.12,.72,.1,1); will-change: transform; }
+  .wheel::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,.10) 0 18%, transparent 19% 62%, rgba(0,0,0,.22) 100%); }
+  .label { position: absolute; left: 50%; top: 50%; width: 50%; height: 2.6cqw; margin-top: -1.3cqw; transform-origin: 0 50%;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 2cqw; font-size: 1.35cqw; white-space: nowrap; letter-spacing: .02em; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 8.5cqw; aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%;
+    display: grid; place-items: center; font-size: 3.6cqw; z-index: 4; }
+  .pointer { position: absolute; left: 50%; top: -2.4cqw; transform: translateX(-50%); width: 0; height: 0;
+    border-left: 1.9cqw solid transparent; border-right: 1.9cqw solid transparent; border-top: 3.4cqw solid;
+    filter: drop-shadow(0 .4cqw .4cqw rgba(0,0,0,.55)); z-index: 5; }
+  .panel { left: 55cqw; right: 4cqw; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 1.8cqw; z-index: 3; }
+  .kicker { font-size: 1.4cqw; letter-spacing: .3em; text-transform: uppercase; opacity: .9; }
+  .title { line-height: 1; }
+  .status { display: flex; gap: 1cqw; }
+  .chip { font-size: 1.35cqw; padding: .6cqw 1.4cqw; border-radius: 99cqw; }
+  .spin { font-size: 2.8cqw; padding: 1.3cqw 5.5cqw; border: 0; border-radius: 99cqw; cursor: pointer; transition: transform .12s ease, filter .12s ease; }
+  .spin:hover { transform: translateY(-.2cqw) scale(1.03); filter: brightness(1.08); }
+  .spin:active { transform: translateY(.2cqw) scale(.98); }
+  .result { font-size: 2.8cqw; min-height: 3.6cqw; opacity: 0; transform: scale(.6);
+    transition: opacity .3s ease, transform .45s cubic-bezier(.2,1.6,.4,1); }
+  .result.show { opacity: 1; transform: scale(1); }
+
+  @keyframes vs-snow { to { background-position: 0 220px, 0 330px, 0 160px; } }
+  @keyframes vs-twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes vs-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: .3; } }
+  .snow { inset: 0; z-index: 2; pointer-events: none; animation: vs-snow 9s linear infinite;
+    background-image:
+      radial-gradient(3px 3px at 30px 40px, rgba(255,255,255,.95), transparent),
+      radial-gradient(2.4px 2.4px at 120px 90px, rgba(255,255,255,.8), transparent),
+      radial-gradient(1.8px 1.8px at 80px 20px, rgba(255,255,255,.65), transparent);
+    background-size: 220px 220px, 330px 330px, 160px 160px; }
+
+  /* ---------- A: Cozy Classic ---------- */
+  .s-a { background: radial-gradient(120% 95% at 28% 45%, #1f6046 0%, #0f3828 52%, #061a10 100%); color: #f6ecd9; font-family: 'Montserrat', sans-serif; }
+  .s-a .wheel { box-shadow: 0 0 0 1cqw #d4a73a, 0 0 0 1.5cqw #8a6a1c, 0 2cqw 5cqw rgba(0,0,0,.55); }
+  .s-a .label { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+  .s-a .hub { background: radial-gradient(circle at 35% 30%, #fff8e8, #e9d8b0); color: #c9962c; box-shadow: 0 0 0 .6cqw #d4a73a, 0 .6cqw 1.5cqw rgba(0,0,0,.4); }
+  .s-a .pointer { color: #e8c15a; }
+  .s-a .title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; font-size: 5.6cqw;
+    background: linear-gradient(180deg, #fbe7a1, #d4a73a 60%, #a87b1c); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.4)); padding: 0 .4cqw; }
+  .s-a .kicker { color: #e8c15a; }
+  .s-a .chip { background: rgba(246,236,217,.12); border: 1px solid rgba(232,193,90,.45); }
+  .s-a .spin { font-family: 'Montserrat', sans-serif; font-weight: 800; letter-spacing: .12em; color: #12382a;
+    background: linear-gradient(180deg, #f7dc8a, #c9962c); box-shadow: 0 .5cqw 0 #8a6a1c, 0 1cqw 2.4cqw rgba(0,0,0,.45); }
+  .s-a .result { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 800; color: #fff3d6; }
+
+  /* ---------- B: Winter Night Lights ---------- */
+  .s-b { background: linear-gradient(180deg, #050919 0%, #0d1846 55%, #1f2d6e 100%); color: #eef3ff; font-family: 'Fredoka', sans-serif; }
+  .s-b .stars { inset: 0; z-index: 0; opacity: .7;
+    background-image:
+      radial-gradient(1.4px 1.4px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 140px 80px, #cfe0ff, transparent),
+      radial-gradient(1.2px 1.2px at 90px 150px, #fff, transparent);
+    background-size: 180px 180px, 240px 240px, 200px 200px; }
+  .s-b .hill { left: -10%; right: -10%; bottom: -46cqw; height: 54cqw; border-radius: 50%; z-index: 1;
+    background: radial-gradient(ellipse at 50% 0%, #f3f7ff 0%, #c8d7f6 55%, #8fa6d8 100%); box-shadow: 0 -1cqw 4cqw rgba(200,220,255,.35); }
+  .s-b .lights { left: 0; top: 0; width: 100%; height: 9cqw; z-index: 2; }
+  .s-b .snow { opacity: .55; }
+  .s-b .wheel { box-shadow: 0 0 0 .9cqw #eef4ff, 0 0 0 1.3cqw #9db7ff, 0 0 4cqw 1.2cqw rgba(130,170,255,.55), 0 2cqw 4cqw rgba(0,0,0,.5); }
+  .s-b .label { font-family: 'Fredoka', sans-serif; font-weight: 600; }
+  .s-b .hub { background: radial-gradient(circle at 35% 30%, #ffffff, #dfe8ff); color: #4361ee; box-shadow: 0 0 0 .5cqw #9db7ff, 0 0 2cqw rgba(160,190,255,.8); }
+  .s-b .pointer { color: #ffffff; filter: drop-shadow(0 0 .8cqw rgba(180,210,255,.9)); }
+  .s-b .title { font-weight: 700; font-size: 5cqw; color: #fff; text-shadow: 0 0 1.6cqw rgba(140,180,255,.9), 0 0 .4cqw rgba(255,255,255,.8); }
+  .s-b .kicker { color: #ffd166; }
+  .s-b .chip { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
+  .s-b .spin { font-family: 'Fredoka', sans-serif; font-weight: 700; letter-spacing: .08em; color: #fff;
+    background: linear-gradient(90deg, #ff4d6d, #ff9f1c); box-shadow: 0 0 2.4cqw rgba(255,110,90,.65), 0 .5cqw 0 #b3304a; }
+  .s-b .result { font-weight: 700; color: #ffd166; text-shadow: 0 0 1.2cqw rgba(255,209,102,.7); }
+  .s-b .bulb { position: absolute; width: 1cqw; height: 1.5cqw; border-radius: 50% 50% 45% 45%; transform: translate(-50%, 0);
+    animation: vs-twinkle 2.6s ease-in-out infinite; }
+
+  /* ---------- C: Game Show Stage ---------- */
+  .s-c { background: radial-gradient(130% 100% at 50% 0%, #a3182b 0%, #5e0b17 45%, #1c0307 100%); color: #fff4dc; font-family: 'Montserrat', sans-serif; }
+  .s-c .beam { top: -5%; width: 34cqw; height: 120%; z-index: 1; transform-origin: 50% 0; mix-blend-mode: screen;
+    background: linear-gradient(180deg, rgba(255,236,190,.28), rgba(255,236,190,0) 85%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+  .s-c .beam.l { left: -6cqw; transform: rotate(-24deg); }
+  .s-c .beam.r { right: -6cqw; transform: rotate(24deg); }
+  .s-c .floor { left: 0; right: 0; bottom: 0; height: 14cqw; z-index: 1; background: linear-gradient(180deg, transparent, rgba(0,0,0,.5)); }
+  .s-c .ring { position: absolute; inset: -3cqw; border-radius: 50%;
+    background: linear-gradient(145deg, #ffe38a, #d59a1a 55%, #a86b08); box-shadow: 0 1.6cqw 4cqw rgba(0,0,0,.6), inset 0 0 0 .3cqw rgba(255,255,255,.35); }
+  .s-c .wheel { box-shadow: 0 0 0 .4cqw #7a4a00; }
+  .s-c .bulbs { position: absolute; inset: 0; pointer-events: none; }
+  .s-c .bulb2 { position: absolute; width: 1.1cqw; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 35% 35%, #fff, #ffe9a8 45%, #ffb300); box-shadow: 0 0 .9cqw .2cqw rgba(255,214,102,.95);
+    animation: vs-blink 1.1s infinite; }
+  .s-c .bulb2.alt { animation-delay: .55s; }
+  .s-c .label { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+  .s-c .hub { background: radial-gradient(circle at 35% 30%, #ff5a6a, #b0122a); color: #ffd84d; box-shadow: 0 0 0 .6cqw #f4c430, 0 .6cqw 1.6cqw rgba(0,0,0,.5); }
+  .s-c .pointer { color: #ffd84d; top: -4.2cqw; }
+  .s-c .title { font-family: 'Bungee', sans-serif; font-size: 4.6cqw; line-height: .95; color: #ffd84d;
+    text-shadow: 0 .35cqw 0 #b0122a, 0 .7cqw 0 #6d0a18, 0 1cqw 1.6cqw rgba(0,0,0,.5); }
+  .s-c .kicker { color: #ffe9b0; }
+  .s-c .chip { background: rgba(0,0,0,.25); border: 1px solid rgba(255,216,77,.5); }
+  .s-c .spin { font-family: 'Bungee', sans-serif; color: #fff; background: linear-gradient(180deg, #ff3b4f, #c5102a);
+    border: .35cqw solid #ffd84d; box-shadow: 0 .6cqw 0 #7a0816, 0 1.2cqw 2.4cqw rgba(0,0,0,.5); }
+  .s-c .result { font-family: 'Bungee', sans-serif; color: #ffd84d; text-shadow: 0 .25cqw 0 #b0122a; }
+</style>
+
+<div class="vs-wrap">
+  <h2>Which look fits your party?</h2>
+  <p class="subtitle">The same TV screen in three styles: the names wheel with all 25 placeholder names. Press <b>SPIN</b> on any of them to see it move. Click a card to pick it. Mixing is fine (e.g. "B, but with C's bulbs"), just say so in the terminal.</p>
+
+  <div class="cards">
+
+    <div class="card" data-choice="a" onclick="toggleSelect(this)">
+      <div class="scene s-a" data-style="a">
+        <div class="snow"></div>
+        <div class="wheel-wrap">
+          <div class="wheel"></div>
+          <div class="pointer"></div>
+          <div class="hub">&#9733;</div>
+        </div>
+        <div class="panel">
+          <div class="kicker">Christmas Party 2026</div>
+          <div class="title">Gift Exchange</div>
+          <div class="status"><span class="chip">25 names left</span><span class="chip">25 gifts left</span></div>
+          <button class="spin">SPIN</button>
+          <div class="result">&nbsp;</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <h3>A &middot; Cozy Classic</h3>
+        <p>Pine green, cranberry and gold, gentle snowfall, elegant serif title. Warm and traditional, like a Christmas card.</p>
+      </div>
+    </div>
+
+    <div class="card" data-choice="b" onclick="toggleSelect(this)">
+      <div class="scene s-b" data-style="b">
+        <div class="stars"></div>
+        <div class="hill"></div>
+        <div class="snow"></div>
+        <div class="lights"></div>
+        <div class="wheel-wrap">
+          <div class="wheel"></div>
+          <div class="pointer"></div>
+          <div class="hub">&#10052;</div>
+        </div>
+        <div class="panel">
+          <div class="kicker">Christmas Party 2026</div>
+          <div class="title">Gift Exchange</div>
+          <div class="status"><span class="chip">25 names left</span><span class="chip">25 gifts left</span></div>
+          <button class="spin">SPIN</button>
+          <div class="result">&nbsp;</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <h3>B &middot; Winter Night Lights</h3>
+        <p>Midnight sky, twinkling string lights, jewel-tone wheel, rounded friendly font. The strongest contrast on a TV. Modern and playful.</p>
+      </div>
+    </div>
+
+    <div class="card" data-choice="c" onclick="toggleSelect(this)">
+      <div class="scene s-c" data-style="c">
+        <div class="beam l"></div>
+        <div class="beam r"></div>
+        <div class="floor"></div>
+        <div class="wheel-wrap">
+          <div class="ring"></div>
+          <div class="wheel"></div>
+          <div class="bulbs"></div>
+          <div class="pointer"></div>
+          <div class="hub">&#9733;</div>
+        </div>
+        <div class="panel">
+          <div class="kicker">Christmas Party 2026</div>
+          <div class="title">Gift<br>Exchange</div>
+          <div class="status"><span class="chip">25 names left</span><span class="chip">25 gifts left</span></div>
+          <button class="spin">SPIN!</button>
+          <div class="result">&nbsp;</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <h3>C &middot; Game Show Stage</h3>
+        <p>Red velvet, spotlights, blinking marquee bulbs around the wheel, chunky display font. Loud and high-energy, built for hype.</p>
+      </div>
+    </div>
+
+  </div>
+  <p class="vs-note">Next after this: how both wheels share the screen (TV vs. phone), and what the STEAL! moment looks like.</p>
+</div>
+
+<script>
+(function () {
+  const NAMES = ['Ana','Ben','Carla','Dan','Ella','Felix','Gabby','Hannah','Ivan','Jasmine','Kyle','Lia','Miguel',
+                 'Nina','Oscar','Paula','Quinn','Rafael','Sofia','Tom','Uma','Vince','Wendy','Xander','Yumi'];
+  const PALETTES = {
+    a: [['#b3202a','#fff6e6'],['#f3e9d2','#7a1219'],['#1f6b47','#fff6e6'],['#d4a73a','#3a2805']],
+    b: [['#ff4d6d','#ffffff'],['#2ec4b6','#04211e'],['#4361ee','#ffffff'],['#ffbe0b','#2b1d00'],['#9b5de5','#ffffff']],
+    c: [['#e63946','#ffffff'],['#fff4e0','#b0122a'],['#1d9a6c','#ffffff'],['#f4c430','#4a2a00'],['#1e6fd9','#ffffff']]
+  };
+
+  // Keep the last slice from matching the first slice's color when the count doesn't divide evenly.
+  function colorIndex(i, n, k) {
+    const idx = i % k;
+    return (i === n - 1 && idx === 0 && n > 1) ? Math.min(1, k - 1) : idx;
+  }
+
+  document.querySelectorAll('.scene').forEach(scene => {
+    const pal = PALETTES[scene.dataset.style];
+    const wheel = scene.querySelector('.wheel');
+    const n = NAMES.length, slice = 360 / n;
+    const stops = [];
+    NAMES.forEach((name, i) => {
+      const [bg, fg] = pal[colorIndex(i, n, pal.length)];
+      stops.push(`${bg} ${i * slice}deg ${(i + 1) * slice}deg`);
+      const el = document.createElement('div');
+      el.className = 'label';
+      el.textContent = name;
+      el.style.color = fg;
+      el.style.transform = `rotate(${(i + 0.5) * slice - 90}deg)`;
+      wheel.appendChild(el);
+    });
+    wheel.style.background = `conic-gradient(${stops.join(',')})`;
+
+    let rot = 0, busy = false;
+    const btn = scene.querySelector('.spin');
+    const result = scene.querySelector('.result');
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (busy) return;
+      busy = true;
+      result.classList.remove('show');
+      const idx = Math.floor(Math.random() * n);
+      const target = idx * slice + (0.2 + Math.random() * 0.6) * slice;
+      rot = rot - (rot % 360) + 360 * 6 + (360 - target);
+      wheel.style.transform = `rotate(${rot}deg)`;
+      setTimeout(() => {
+        result.textContent = NAMES[idx] + ' is up!';
+        result.classList.add('show');
+        busy = false;
+      }, 5600);
+    });
+  });
+
+  const lights = document.querySelector('.s-b .lights');
+  if (lights) {
+    const pts = [];
+    for (let x = 0; x <= 100; x += 0.5) {
+      const t = (x % 50) / 50;
+      pts.push(x + ',' + (1 + 3.4 * Math.sin(Math.PI * t)).toFixed(2));
+    }
+    lights.innerHTML = `<svg viewBox="0 0 100 9" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polyline points="${pts.join(' ')}" fill="none" stroke="#1c2433" stroke-width=".35"/></svg>`;
+    const cols = ['#ff4d6d','#ffbe0b','#2ec4b6','#4361ee','#9b5de5'];
+    let k = 0;
+    for (let x = 2.5; x < 100; x += 4.2) {
+      const t = (x % 50) / 50;
+      const y = 1 + 3.4 * Math.sin(Math.PI * t);
+      const c = cols[k++ % cols.length];
+      const b = document.createElement('span');
+      b.className = 'bulb';
+      b.style.cssText = `left:${x}cqw;top:${(y + 0.1).toFixed(2)}cqw;background:${c};box-shadow:0 0 1.2cqw .3cqw ${c};animation-delay:${(Math.random() * 2.6).toFixed(2)}s`;
+      lights.appendChild(b);
+    }
+  }
+
+  const bulbs = document.querySelector('.s-c .bulbs');
+  if (bulbs) {
+    const B = 32, R = 23.5;
+    for (let i = 0; i < B; i++) {
+      const a = (i / B) * 2 * Math.PI;
+      const s = document.createElement('span');
+      s.className = 'bulb2' + (i % 2 ? ' alt' : '');
+      s.style.left = `calc(50% + ${(Math.cos(a) * R).toFixed(3)}cqw)`;
+      s.style.top = `calc(50% + ${(Math.sin(a) * R).toFixed(3)}cqw)`;
+      bulbs.appendChild(s);
+    }
+  }
+})();
+</script>
