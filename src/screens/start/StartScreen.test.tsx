@@ -22,6 +22,23 @@ function renderStart(overrides: Partial<Parameters<typeof StartScreen>[0]> = {})
 }
 
 describe('StartScreen', () => {
+  it('start screen lists the three looks', () => {
+    renderStart({ onLookChange: vi.fn() });
+    const options = ['Game Show Stage', 'Cozy Classic', 'Winter Night Lights'].map((name) =>
+      screen.getByRole('button', { name }),
+    );
+    expect(options[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(options[1]).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('start screen picks a look', async () => {
+    const user = userEvent.setup();
+    const onLookChange = vi.fn();
+    renderStart({ onLookChange });
+    await user.click(screen.getByRole('button', { name: 'Cozy Classic' }));
+    expect(onLookChange).toHaveBeenCalledWith('cozy');
+  });
+
   it('shows the default title and 25 sample players', () => {
     renderStart();
     expect(screen.getByLabelText('Game title')).toHaveValue('Exchange Gift');
@@ -45,6 +62,34 @@ describe('StartScreen', () => {
     const input = screen.getByLabelText('Add a player');
     await user.type(input, 'ana{Enter}');
     expect(screen.getByText('Ana is already in, so add a last initial.')).toBeInTheDocument();
+  });
+
+  it('typed comma list adds each name', async () => {
+    const user = userEvent.setup();
+    renderStart({ initialPlayers: ['Ana', 'Ben'] });
+    await user.type(screen.getByLabelText('Add a player'), 'Zoe, Yuri{Enter}');
+    expect(screen.getByRole('button', { name: 'Remove Zoe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Yuri' })).toBeInTheDocument();
+    expect(screen.getByText('Added 2.')).toBeInTheDocument();
+  });
+
+  it('a trailing comma is not part of the name', async () => {
+    const user = userEvent.setup();
+    renderStart({ initialPlayers: ['Ben', 'Carla'] });
+    await user.type(screen.getByLabelText('Add a player'), 'Ana,{Enter}');
+    expect(screen.getByRole('button', { name: 'Remove Ana' })).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Add a player'), ',{Enter}');
+    expect(screen.getByText('Type a name first.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove ,' })).not.toBeInTheDocument();
+  });
+
+  it('pasted comma list without line breaks', async () => {
+    const user = userEvent.setup();
+    renderStart({ initialPlayers: ['Ana', 'Ben'] });
+    await user.click(screen.getByLabelText('Add a player'));
+    await user.paste('Zoe, Yuri');
+    expect(screen.getByRole('button', { name: 'Remove Zoe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Yuri' })).toBeInTheDocument();
   });
 
   it('pastes a messy list', async () => {

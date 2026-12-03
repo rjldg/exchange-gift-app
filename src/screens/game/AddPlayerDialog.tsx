@@ -29,6 +29,11 @@ export function AddPlayerDialog({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    // Commas now separate names elsewhere, so a list here is almost certainly a mistake.
+    if (/[,;]/.test(value)) {
+      setError('Add one player at a time.');
+      return;
+    }
     const check = checkNewName(value, existingPlayers);
     if (!check.ok) {
       setError(check.reason);

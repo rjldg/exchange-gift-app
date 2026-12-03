@@ -3,6 +3,14 @@ import { burst } from '../../effects/confetti';
 import { eligibleStealers } from '../../game/engine';
 import { randomIndex, type RandomIndex } from '../../game/random';
 import type { Action, GameState } from '../../game/types';
+import { Backdrop } from '../../looks/Backdrop';
+import { useLook } from '../../looks/LookContext';
+import { LookDialog } from '../../looks/LookPicker';
+import { displayName, type LookId } from '../../looks/looks';
+import { useStageMotion } from '../../motion/useStageMotion';
+import { useMotionMode } from '../../motion/MotionMode';
+import { useParallax } from '../../motion/useParallax';
+import { useSparkles } from '../../motion/useSparkles';
 import type { SoundEngine } from '../../sound/sound';
 import { SPIN_DURATION_MS } from '../../wheel/spin';
 import { Wheel, type SpinRequest } from '../../wheel/Wheel';
@@ -12,6 +20,7 @@ import { StolenOverlay } from '../steal/StolenOverlay';
 import { AddPlayerDialog } from './AddPlayerDialog';
 import { Claims } from './Claims';
 import { CornerControls } from './CornerControls';
+import { commandForKey, isTypingTarget, type ShortcutCommand } from './shortcuts';
 import { useLayout } from './useLayout';
 import './GameScreen.css';
 
@@ -26,6 +35,7 @@ export interface GameScreenProps {
   onUndo: () => void;
   onToggleMute: () => void;
   onRestart: () => void;
+  onLookChange?: (id: LookId) => void;
 }
 
 interface ActiveSpin {
@@ -44,12 +54,20 @@ export function GameScreen({
   onUndo,
   onToggleMute,
   onRestart,
+  onLookChange,
 }: GameScreenProps) {
   const layout = useLayout();
+  const look = useLook();
+  const motion = useStageMotion();
+  const { mode } = useMotionMode();
+  useParallax(motion.stageRef, mode === 'full');
+  useSparkles(motion.stageRef, look.sparkles, mode !== 'reduced');
   const [spin, setSpin] = useState<ActiveSpin | null>(null);
   const [stealOffSpinning, setStealOffSpinning] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [addPlayerOpen, setAddPlayerOpen] = useState(false);
+  const [lookOpen, setLookOpen] = useState(false);
+  const [stealOffSignal, setStealOffSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [dismissedStolenFor, setDismissedStolenFor] = useState<GameState | null>(null);
 
@@ -98,12 +116,26 @@ export function GameScreen({
     const index = random(count);
     const id = nextSpinIdRef.current++;
     setSpin({ wheel, request: { id, index, durationMs: spinDurationMs } });
+    motion.spinStarted(spinDurationMs);
+  }
+
+  // Confetti starts from the top of the wheel that just landed, as a fraction of the screen.
+  function wheelOrigin(variant: 'names' | 'gifts') {
+    const wheel = motion.stageRef.current?.querySelector(`[data-wheel="${variant}"]`);
+    if (!wheel) return undefined;
+    const box = wheel.getBoundingClientRect();
+    return {
+      x: (box.left + box.width / 2) / window.innerWidth,
+      y: (box.top + box.height * 0.15) / window.innerHeight,
+    };
   }
 
   function handleNamesLanded(index: number) {
     spinningRef.current = false;
     setSpin(null);
     sound.land();
+    motion.landed();
+    burst('gift', look.confetti, wheelOrigin('names'));
     const name = stateRef.current.namesWheel[index];
     onAction({ type: 'nameLanded', name });
   }
@@ -112,7 +144,8 @@ export function GameScreen({
     spinningRef.current = false;
     setSpin(null);
     sound.land();
-    burst('gift');
+    motion.landed();
+    burst('gift', look.confetti, wheelOrigin('gifts'));
     const gift = stateRef.current.giftWheel[index];
     onAction({ type: 'giftLanded', gift });
   }
@@ -151,6 +184,60 @@ export function GameScreen({
     dismissedStolenFor !== state;
   const isStageDimmed = isStealOff || pickerOpen;
 
+  // The same thing the main button on screen would do, for keyboards and presenter clickers.
+  function runShortcut(command: ShortcutCommand) {
+    const phase = state.phase.kind;
+    if (command === 'primary') {
+      if (phase === 'pickName') startSpin('names');
+      else if (phase === 'pickGift') {
+        if (showStolenOverlay) handleSpinAgain();
+        else startSpin('gifts');
+      } else if (phase === 'stealWindow') onAction({ type: 'noSteal' });
+      else if (phase === 'stealOff') setStealOffSignal((n) => n + 1);
+    } else if (command === 'steal') {
+      if (phase === 'stealWindow' && eligible.length > 0) setPickerOpen(true);
+    } else if (command === 'undo') {
+      if (canUndo) onUndo();
+    } else if (command === 'mute') {
+      onToggleMute();
+    }
+  }
+  const runShortcutRef = useRef(runShortcut);
+  runShortcutRef.current = runShortcut;
+  const blockedRef = useRef(false);
+  blockedRef.current = isSpinning || pickerOpen || addPlayerOpen || lookOpen;
+
+  useEffect(() => {
+    // Keys a shortcut used; their key-up must not then press whatever button has focus.
+    const handled = new Set<string>();
+    const onKeyDown = (e: KeyboardEvent) => {
+      const command = commandForKey(e);
+      // Fullscreen belongs to the App, so F works on every screen.
+      if (command === null || command === 'fullscreen' || isTypingTarget(e.target)) return;
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+      // From here the key belongs to the game, so the focused button never also gets it,
+      // even when the shortcut itself has to wait (mid-spin) or the key is held down.
+      e.preventDefault();
+      e.stopPropagation();
+      handled.add(e.key);
+      if (e.repeat || blockedRef.current || spinningRef.current) return;
+      runShortcutRef.current(command);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!handled.delete(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+    };
+  }, []);
+
+  // A new key per step remounts the banner, so its lines slide in again.
+  const bannerKey = `${JSON.stringify(state.phase)}|${state.claims.length}`;
   let bannerKicker = '';
   let bannerHeadline: React.ReactNode = null;
 
@@ -161,7 +248,7 @@ export function GameScreen({
     bannerKicker = 'PICK A GIFT';
     bannerHeadline = (
       <>
-        <span className="game-who-name">{state.phase.player.toLocaleUpperCase()}</span>
+        <span className="game-who-name">{displayName(look, state.phase.player)}</span>
         <span className="game-who-sub">
           {state.phase.stolen ? 'spins again!' : 'is up! Spin for a gift'}
         </span>
@@ -171,7 +258,7 @@ export function GameScreen({
     bannerKicker = 'GIFT CLAIMED';
     bannerHeadline = (
       <>
-        <span className="game-who-name">{state.phase.player.toLocaleUpperCase()}</span>
+        <span className="game-who-name">{displayName(look, state.phase.player)}</span>
         <span className="game-who-sub">{`gets gift #${state.phase.gift}!`}</span>
       </>
     );
@@ -200,7 +287,7 @@ export function GameScreen({
               className="btn-ghost game-nosteal-btn"
               onClick={() => onAction({ type: 'noSteal' })}
             >
-              NO STEAL &#9656; NEXT NAME
+              NO STEAL ▸ NEXT NAME
             </button>
           </>
         ) : (
@@ -209,7 +296,7 @@ export function GameScreen({
             className="btn-red game-results-btn"
             onClick={() => onAction({ type: 'noSteal' })}
           >
-            SEE RESULTS &#9656;
+            SEE RESULTS ▸
           </button>
         )}
       </div>
@@ -217,10 +304,8 @@ export function GameScreen({
   };
 
   return (
-    <div className={`stage game-stage game-stage--${layout}`}>
-      <div className="stage-beam stage-beam--left" aria-hidden="true" />
-      <div className="stage-beam stage-beam--right" aria-hidden="true" />
-      <div className="stage-floor" aria-hidden="true" />
+    <div ref={motion.stageRef} className={`stage game-stage game-stage--${layout}`}>
+      <Backdrop />
 
       {layout === 'tv' ? (
         <div className="canvas game-canvas">
@@ -228,7 +313,7 @@ export function GameScreen({
             <div className="game-title">{state.title}</div>
 
             {!isStealOff && (
-              <header className="game-banner">
+              <header className="game-banner" key={bannerKey}>
                 <div className="game-kicker">{bannerKicker}</div>
                 <div className="game-who">{bannerHeadline}</div>
               </header>
@@ -290,6 +375,7 @@ export function GameScreen({
             onToggleMute={onToggleMute}
             onOpenAddPlayer={() => setAddPlayerOpen(true)}
             onRestart={onRestart}
+            onOpenLook={onLookChange ? () => setLookOpen(true) : undefined}
           />
 
           {toast && (
@@ -316,6 +402,8 @@ export function GameScreen({
               sound={sound}
               onLanded={handleStealOffLanded}
               onSpinningChange={setStealOffSpinning}
+              onSpinStart={motion.spinStarted}
+              spinSignal={stealOffSignal}
             />
           )}
 
@@ -325,6 +413,7 @@ export function GameScreen({
               victim={state.phase.player}
               gift={state.phase.stolen.gift}
               onSpinAgain={handleSpinAgain}
+              onShown={motion.alarm}
             />
           )}
         </div>
@@ -340,6 +429,7 @@ export function GameScreen({
               onToggleMute={onToggleMute}
               onOpenAddPlayer={() => setAddPlayerOpen(true)}
               onRestart={onRestart}
+              onOpenLook={onLookChange ? () => setLookOpen(true) : undefined}
             />
           </div>
 
@@ -351,7 +441,7 @@ export function GameScreen({
 
           {!isStealOff && (
             <div className="game-phone-body">
-              <header className="game-phone-banner">
+              <header className="game-phone-banner" key={bannerKey}>
                 <div className="game-kicker">{bannerKicker}</div>
                 <div className="game-who">{bannerHeadline}</div>
               </header>
@@ -419,6 +509,8 @@ export function GameScreen({
               sound={sound}
               onLanded={handleStealOffLanded}
               onSpinningChange={setStealOffSpinning}
+              onSpinStart={motion.spinStarted}
+              spinSignal={stealOffSignal}
             />
           )}
 
@@ -428,10 +520,13 @@ export function GameScreen({
               victim={state.phase.player}
               gift={state.phase.stolen.gift}
               onSpinAgain={handleSpinAgain}
+              onShown={motion.alarm}
             />
           )}
         </div>
       )}
+
+      {lookOpen && onLookChange && <LookDialog onChange={onLookChange} onClose={() => setLookOpen(false)} />}
 
       {addPlayerOpen && (
         <AddPlayerDialog

@@ -1,8 +1,16 @@
-import { useState, type ClipboardEvent, type FormEvent } from 'react';
+import { useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { DEFAULT_TITLE, MAX_TITLE_LENGTH } from '../../game/engine';
 import { addNames, checkNewName, parseNameList } from '../../game/names';
 import type { SetupDraft } from '../../game/persistence';
+import { Backdrop } from '../../looks/Backdrop';
+import { useLook } from '../../looks/LookContext';
+import { LookPicker } from '../../looks/LookPicker';
+import type { LookId } from '../../looks/looks';
+import { useMotionMode } from '../../motion/MotionMode';
+import { useParallax } from '../../motion/useParallax';
+import { useSparkles } from '../../motion/useSparkles';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { FullscreenButton } from '../../ui/fullscreen';
 import './StartScreen.css';
 
 export interface StartScreenProps {
@@ -13,6 +21,7 @@ export interface StartScreenProps {
   onDraftChange: (draft: SetupDraft) => void;
   onStart: (title: string, players: string[]) => void;
   onResume: () => void;
+  onLookChange?: (id: LookId) => void;
 }
 
 export function StartScreen({
@@ -20,10 +29,16 @@ export function StartScreen({
   initialPlayers,
   canResume,
   notice,
+  onLookChange,
   onDraftChange,
   onStart,
   onResume,
 }: StartScreenProps) {
+  const look = useLook();
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const { mode } = useMotionMode();
+  useParallax(stageRef, mode === 'full');
+  useSparkles(stageRef, look.sparkles, mode !== 'reduced');
   const [title, setTitle] = useState(initialTitle);
   const [players, setPlayers] = useState<string[]>(() => [...initialPlayers]);
   const [inputValue, setInputValue] = useState('');
@@ -43,7 +58,13 @@ export function StartScreen({
 
   function handleAddSubmit(e: FormEvent) {
     e.preventDefault();
-    const check = checkNewName(inputValue, players);
+    const parsed = parseNameList(inputValue);
+    if (parsed.length >= 2) {
+      addList(parsed);
+      return;
+    }
+    // Stray commas ("Ana," or just ",") are separators, never part of a name.
+    const check = checkNewName(parsed[0] ?? '', players);
     if (!check.ok) {
       setFeedback({ text: check.reason, isError: true });
       return;
@@ -57,11 +78,15 @@ export function StartScreen({
 
   function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
     const text = e.clipboardData.getData('text');
-    if (!/\r|\n/.test(text)) {
+    if (!/[\r\n,;]/.test(text)) {
       return;
     }
     e.preventDefault();
-    const parsed = parseNameList(text);
+    addList(parseNameList(text));
+  }
+
+  // Adds several names at once and reports what was added and what was skipped.
+  function addList(parsed: string[]) {
     const result = addNames(players, parsed);
     setPlayers(result.players);
     setInputValue('');
@@ -108,12 +133,13 @@ export function StartScreen({
   const giftRange = players.length > 0 ? `1\u2013${players.length}` : '0';
 
   return (
-    <div className="stage start-stage">
-      <div className="stage-beam stage-beam--left" aria-hidden="true" />
-      <div className="stage-beam stage-beam--right" aria-hidden="true" />
-      <div className="stage-floor" aria-hidden="true" />
+    <div ref={stageRef} className="stage start-stage">
+      <Backdrop />
 
       <div className="canvas start-canvas">
+        <div className="corner-controls screen-corner">
+          <FullscreenButton />
+        </div>
         <header className="start-top">
           <div className="start-kicker">Set up your game</div>
           <div className="start-titlebox">
@@ -127,7 +153,7 @@ export function StartScreen({
               onChange={(e) => handleTitleChange(e.target.value)}
             />
             <span className="start-title-pen" aria-hidden="true">
-              &#9998;
+              ✎
             </span>
           </div>
           <div className="start-hint">Tap the title to rename it</div>
@@ -199,6 +225,8 @@ export function StartScreen({
             <div className="start-gifts-range">{giftRange}</div>
             <div className="start-gifts-sub">ONE PER PLAYER</div>
             <p className="start-gifts-note">Write these numbers on the gifts before you start.</p>
+
+            {onLookChange && <LookPicker onChange={onLookChange} />}
 
             <div className="start-cta-wrap">
               <button

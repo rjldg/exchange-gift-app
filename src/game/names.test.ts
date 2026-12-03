@@ -21,6 +21,8 @@ describe('names', () => {
     expect(checkNewName('ana', ['Ana'])).toEqual({ ok: false, reason: 'Ana is already in, so add a last initial.' }));
   it('parses pasted lists with \\r\\n and blank lines', () =>
     expect(parseNameList('Ana\r\n\r\n  Ben  \nCarla\n')).toEqual(['Ana', 'Ben', 'Carla']));
+  it('splits pasted chat lists on commas and semicolons', () =>
+    expect(parseNameList('Ana, Ben;Carla\r\nDan,,')).toEqual(['Ana', 'Ben', 'Carla', 'Dan']));
   it('adds many, reporting each skip with its reason', () => {
     const r = addNames(['Ana'], ['Ben', 'ana', 'B'.repeat(30), 'ben']);
     expect(r.players).toEqual(['Ana', 'Ben']);

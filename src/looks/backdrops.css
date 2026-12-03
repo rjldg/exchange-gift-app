@@ -1,0 +1,481 @@
+/* Each look's moving backdrop. Ported from the approved demos (looks-and-motion.html, and option 2 of
+   game-show-backdrops.html). Every loop moves with transform or opacity where it can, so it stays off
+   the main thread while the wheel spins. */
+
+/* Fixed and clipped: on phones the page scrolls, and the backdrop must never add to that scroll. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Layers bleed 4% past the screen so the mouse-follow shift never shows an edge. */
+.bd-layer {
+  position: absolute;
+  inset: -4%;
+}
+
+.bd-flash,
+.bd-alarm {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* ---------- Snow (Cozy and Winter) ---------- */
+
+/* The flake tiles repeat every 960px, so sliding down exactly 960px loops without a seam. */
+.bd-snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -960px;
+  bottom: 0;
+  background-image:
+    radial-gradient(3px 3px at 30px 40px, rgba(255, 255, 255, 0.95), transparent),
+    radial-gradient(2.4px 2.4px at 120px 90px, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.8px 1.8px at 80px 20px, rgba(255, 255, 255, 0.6), transparent);
+  background-size: 240px 240px, 320px 320px, 160px 160px;
+  animation: bd-fall 40s linear infinite;
+}
+
+/* Far flakes are smaller, dimmer and slower, so the near layer reads as closer. */
+.bd-snow--far {
+  opacity: 0.55;
+  background-size: 160px 160px, 240px 240px, 120px 120px;
+  animation-duration: 75s;
+}
+
+@keyframes bd-fall {
+  to {
+    transform: translateY(960px);
+  }
+}
+
+/* ---------- Cozy Classic ---------- */
+
+.bd-bokeh {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.55), rgba(255, 214, 120, 0) 70%);
+  filter: blur(0.3cqw);
+  animation: bd-float var(--d) ease-in-out infinite alternate;
+}
+
+@keyframes bd-float {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ---------- Winter Night Lights ---------- */
+
+.bd-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 20px 30px, #ffffff, transparent),
+    radial-gradient(1px 1px at 140px 80px, #cfe0ff, transparent),
+    radial-gradient(1.2px 1.2px at 90px 150px, #ffffff, transparent);
+  background-size: 180px 180px, 240px 240px, 200px 200px;
+  animation: bd-stars 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes bd-stars {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+.bd-aurora {
+  position: absolute;
+  width: 70cqw;
+  height: 20cqw;
+  border-radius: 50%;
+  filter: blur(4cqw);
+  animation: bd-drift 18s ease-in-out infinite alternate;
+}
+
+.bd-aurora--1 {
+  left: -8cqw;
+  top: 3cqw;
+  opacity: 0.38;
+  background: linear-gradient(90deg, #2ec4b6, #4361ee);
+}
+
+.bd-aurora--2 {
+  right: -14cqw;
+  top: 9cqw;
+  opacity: 0.28;
+  background: linear-gradient(90deg, #9b5de5, #ff4d6d);
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes bd-drift {
+  from {
+    transform: translateX(-6cqw);
+  }
+  to {
+    transform: translateX(6cqw);
+  }
+}
+
+.bd-hill {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  /* The hill's top sits 4cqw above the screen's bottom edge, as in the demo. */
+  bottom: calc(100% * 4 / 108 - 48cqw);
+  height: 52cqw;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0%, #f3f7ff 0%, #c8d7f6 55%, #8fa6d8 100%);
+  box-shadow: 0 -1cqw 4cqw rgba(200, 220, 255, 0.35);
+}
+
+/* Spans the visible screen: the layer is 108% wide and tall, starting 4% off each edge. */
+.bd-string {
+  position: absolute;
+  left: calc(100% * 4 / 108);
+  top: calc(100% * 4 / 108);
+  width: calc(100% * 100 / 108);
+  height: 9cqw;
+}
+
+.bd-string-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bd-string-wire polyline {
+  fill: none;
+  stroke: #1c2433;
+  stroke-width: 0.35;
+}
+
+/* Each bulb's colour arrives as --c from the look settings. */
+.bd-string-bulb {
+  position: absolute;
+  width: 1cqw;
+  height: 1.5cqw;
+  border-radius: 50% 50% 45% 45%;
+  transform: translate(-50%, 0);
+  background: var(--c);
+  box-shadow: 0 0 1.2cqw 0.3cqw var(--c);
+  animation: bd-glimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes bd-glimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Game Show Stage (LED wall and sunburst) ---------- */
+
+.bd-led-base {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 120, 140, 0.5) 0 0.16cqw, transparent 0.2cqw) 0 0 / 1.1cqw 1.1cqw;
+  opacity: 0.25;
+}
+
+/* A bright diagonal band sweeps across the dot wall by sliding a repeating mask. */
+.bd-led-wave {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 220, 190, 1) 0 0.17cqw, transparent 0.21cqw) 0 0 / 1.1cqw 1.1cqw;
+  -webkit-mask-image: linear-gradient(105deg, transparent 0 30%, black 45% 55%, transparent 70% 100%);
+  mask-image: linear-gradient(105deg, transparent 0 30%, black 45% 55%, transparent 70% 100%);
+  -webkit-mask-size: 200cqw 100%;
+  mask-size: 200cqw 100%;
+  opacity: 0.55;
+  animation: bd-wave 5s linear infinite;
+}
+
+@keyframes bd-wave {
+  from {
+    -webkit-mask-position: 100cqw 0;
+    mask-position: 100cqw 0;
+  }
+  to {
+    -webkit-mask-position: -100cqw 0;
+    mask-position: -100cqw 0;
+  }
+}
+
+.bd-rays {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 150cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 210, 130, 0.13) 0 5deg, transparent 5deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, black 6%, transparent 48%);
+  mask-image: radial-gradient(circle, black 6%, transparent 48%);
+  animation: bd-rays 50s linear infinite;
+}
+
+@keyframes bd-rays {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.bd-beam {
+  position: absolute;
+  top: -8%;
+  width: 36cqw;
+  height: 125%;
+  transform-origin: 50% 0;
+  mix-blend-mode: screen;
+  background: linear-gradient(180deg, rgba(255, 236, 190, 0.3), rgba(255, 236, 190, 0) 85%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+}
+
+.bd-beam--left {
+  left: 4cqw;
+  animation: bd-sway-left 6s ease-in-out infinite alternate;
+}
+
+.bd-beam--right {
+  right: 4cqw;
+  animation: bd-sway-right 7.4s ease-in-out infinite alternate;
+}
+
+@keyframes bd-sway-left {
+  from {
+    transform: rotate(-32deg);
+  }
+  to {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes bd-sway-right {
+  from {
+    transform: rotate(32deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+.bd-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.5));
+}
+
+/* Corner sirens stay hidden and still until a steal sets off the alarm. */
+.bd-siren {
+  position: absolute;
+  top: -8cqw;
+  width: 34cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  opacity: 0;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 50, 60, 0),
+    rgba(255, 50, 60, 0.6) 10%,
+    rgba(255, 50, 60, 0) 22%,
+    rgba(255, 210, 80, 0) 50%,
+    rgba(255, 210, 80, 0.5) 60%,
+    rgba(255, 210, 80, 0) 72%
+  );
+  -webkit-mask-image: radial-gradient(circle, black 45%, transparent 70%);
+  mask-image: radial-gradient(circle, black 45%, transparent 70%);
+  animation: bd-siren 1.4s linear infinite paused;
+}
+
+.bd-siren--left {
+  left: -6cqw;
+}
+
+.bd-siren--right {
+  right: -6cqw;
+  animation-direction: reverse;
+}
+
+@keyframes bd-siren {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Reactions: a landing flash and the steal alarm ---------- */
+
+.backdrop[data-backdrop='gameshow'] .bd-flash {
+  background: radial-gradient(45% 60% at 50% 40%, rgba(255, 240, 200, 0.55), rgba(255, 220, 150, 0.12) 60%, transparent);
+}
+
+.backdrop[data-backdrop='cozy'] .bd-flash {
+  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 220, 140, 0.55), rgba(255, 200, 90, 0.15) 60%, transparent);
+}
+
+.backdrop[data-backdrop='winter'] .bd-flash {
+  background: radial-gradient(60% 60% at 50% 45%, rgba(190, 215, 255, 0.5), rgba(140, 170, 255, 0.15) 60%, transparent);
+}
+
+.stage--land .bd-flash {
+  animation: bd-bloom 1s ease-out;
+}
+
+@keyframes bd-bloom {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Winter's string lights flash together when a wheel lands. */
+.stage--land .bd-string-bulb {
+  animation: bd-blink 0.18s steps(2) 5;
+}
+
+@keyframes bd-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.3;
+  }
+}
+
+.bd-alarm {
+  background: radial-gradient(70% 70% at 50% 50%, rgba(255, 30, 50, 0.55), rgba(160, 0, 20, 0.35) 70%, rgba(90, 0, 10, 0.2));
+}
+
+.stage--alarm .bd-alarm {
+  animation: bd-alarm 0.55s ease-in-out 4;
+}
+
+@keyframes bd-alarm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* On phones only the body shakes: shaking its parent would move the fixed STOLEN! overlay inside it. */
+.stage--alarm .canvas,
+.stage--alarm .game-phone-body {
+  animation: bd-shake 0.45s ease-in-out 2;
+}
+
+@keyframes bd-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-0.6cqw, 0.2cqw);
+  }
+  40% {
+    transform: translate(0.6cqw, -0.2cqw);
+  }
+  60% {
+    transform: translate(-0.4cqw, 0.1cqw);
+  }
+  80% {
+    transform: translate(0.4cqw, 0);
+  }
+}
+
+/* Each look's own alarm touch. */
+.stage--alarm .bd-bokeh {
+  background: radial-gradient(circle, rgba(255, 70, 70, 0.7), rgba(255, 70, 70, 0) 70%);
+}
+
+.stage--alarm .bd-string-bulb {
+  background: #ff2d3f;
+  box-shadow: 0 0 1.4cqw 0.4cqw #ff2d3f;
+  animation: bd-blink 0.3s steps(2) infinite;
+}
+
+.stage--alarm .bd-led-wave {
+  background-image: radial-gradient(circle, rgba(255, 50, 70, 1) 0 0.17cqw, transparent 0.21cqw);
+  animation-duration: 1s;
+}
+
+.stage--alarm .bd-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 60, 70, 0.22) 0 5deg, transparent 5deg 12deg);
+}
+
+.stage--alarm .bd-siren {
+  opacity: 1;
+  animation-play-state: running;
+  transition: opacity 0.2s;
+}
+
+/* ---------- Mouse-follow depth: farther layers move less ---------- */
+
+.bd-layer {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.bd-far {
+  transform: translate(calc(var(--px, 0) * -0.8cqw), calc(var(--py, 0) * -0.5cqw));
+}
+
+.bd-mid {
+  transform: translate(calc(var(--px, 0) * -1.6cqw), calc(var(--py, 0) * -1cqw));
+}
+
+.bd-near {
+  transform: translate(calc(var(--px, 0) * -2.8cqw), calc(var(--py, 0) * -1.7cqw));
+}
+
+/* ---------- Reduce motion: a still backdrop, still lights and no shaking ---------- */
+
+:root[data-motion='reduced'] .backdrop *,
+:root[data-motion='reduced'] .wheel-light,
+:root[data-motion='reduced'] .stolen-siren {
+  animation-play-state: paused !important;
+}
+
+:root[data-motion='reduced'] .stage--alarm .canvas,
+:root[data-motion='reduced'] .stage--alarm .game-phone-body {
+  animation: none;
+}
+
+/* ---------- Lite mode for slow devices: no blur, fewer stars, flakes and bulbs ---------- */
+
+:root[data-motion='lite'] .bd-bokeh,
+:root[data-motion='lite'] .bd-aurora {
+  filter: none;
+}
+
+:root[data-motion='lite'] .bd-snow--far,
+:root[data-motion='lite'] .bd-stars,
+:root[data-motion='lite'] .bd-string-bulb:nth-of-type(even) {
+  display: none;
+}

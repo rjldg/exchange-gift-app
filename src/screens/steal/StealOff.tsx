@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RandomIndex } from '../../game/random';
+import { useLook } from '../../looks/LookContext';
+import { displayName } from '../../looks/looks';
 import type { SoundEngine } from '../../sound/sound';
 import { Wheel, type SpinRequest } from '../../wheel/Wheel';
 import './steal.css';
@@ -12,6 +14,9 @@ export interface StealOffProps {
   sound: SoundEngine;
   onLanded: (winner: string) => void;
   onSpinningChange?: (spinning: boolean) => void;
+  onSpinStart?: (durationMs: number) => void;
+  // Each new value spins, exactly as pressing SPIN! does (used by keyboard shortcuts).
+  spinSignal?: number;
 }
 
 export function StealOff({
@@ -22,7 +27,10 @@ export function StealOff({
   sound,
   onLanded,
   onSpinningChange,
+  onSpinStart,
+  spinSignal,
 }: StealOffProps) {
+  const look = useLook();
   const [spin, setSpin] = useState<SpinRequest | null>(null);
   const [spinning, setSpinning] = useState(false);
   const spinningRef = useRef(false);
@@ -38,7 +46,16 @@ export function StealOff({
     const index = random(contenders.length);
     const id = nextSpinIdRef.current++;
     setSpin({ id, index, durationMs: spinDurationMs });
+    onSpinStart?.(spinDurationMs);
   }
+
+  const lastSignalRef = useRef(spinSignal);
+  useEffect(() => {
+    if (spinSignal === undefined || spinSignal === lastSignalRef.current) return;
+    lastSignalRef.current = spinSignal;
+    handleSpin();
+    // handleSpin is fresh on every render; only a new signal should trigger it.
+  }, [spinSignal]);
 
   function handleWheelLanded(index: number) {
     spinningRef.current = false;
@@ -60,7 +77,7 @@ export function StealOff({
           <ul className="steal-off-contenders">
             {contenders.map((name) => (
               <li key={name} className="steal-off-contender">
-                {name.toLocaleUpperCase()}
+                {displayName(look, name)}
               </li>
             ))}
           </ul>

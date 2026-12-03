@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
+import { LookProvider } from '../../looks/LookContext';
 import { sequence, silentSound } from '../../test/fakes';
 import { StealPicker } from './StealPicker';
 import { StealOff } from './StealOff';
@@ -115,6 +116,41 @@ describe('StealOff', () => {
     expect(onLanded).toHaveBeenCalledTimes(1);
     expect(onLanded).toHaveBeenCalledWith('Ella');
   });
+
+  it('reports when a spin starts', async () => {
+    const user = userEvent.setup();
+    const onSpinStart = vi.fn();
+    render(
+      <StealOff
+        gift={14}
+        contenders={['Ella', 'Kyle']}
+        random={sequence(0)}
+        spinDurationMs={0}
+        sound={silentSound()}
+        onLanded={vi.fn()}
+        onSpinStart={onSpinStart}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'SPIN!' }));
+    expect(onSpinStart).toHaveBeenCalledWith(0);
+  });
+
+  it("lists contenders in the look's case", () => {
+    render(
+      <LookProvider look="cozy">
+        <StealOff
+          gift={14}
+          contenders={['Ella', 'Kyle']}
+          random={sequence(0)}
+          spinDurationMs={0}
+          sound={silentSound()}
+          onLanded={vi.fn()}
+        />
+      </LookProvider>,
+    );
+    expect(screen.getByText('Ella', { selector: 'li' })).toBeInTheDocument();
+    expect(screen.queryByText('ELLA', { selector: 'li' })).not.toBeInTheDocument();
+  });
 });
 
 describe('StolenOverlay', () => {
@@ -135,5 +171,31 @@ describe('StolenOverlay', () => {
 
     await user.click(screen.getByRole('button', { name: 'ANA, SPIN AGAIN!' }));
     expect(onSpinAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('overlay follows the look', () => {
+    const show = (look: 'gameshow' | 'cozy') =>
+      render(
+        <LookProvider look={look}>
+          <StolenOverlay stealer="Kyle" victim="Ana" gift={14} onSpinAgain={vi.fn()} />
+        </LookProvider>,
+      );
+    const gameshow = show('gameshow');
+    expect(screen.getByText('STOLEN!')).toBeInTheDocument();
+    expect(gameshow.container.querySelectorAll('.stolen-siren')).toHaveLength(2);
+    gameshow.unmount();
+
+    const cozy = show('cozy');
+    expect(screen.getByText('Stolen!')).toBeInTheDocument();
+    expect(screen.getByText('Kyle takes gift #14 from Ana')).toBeInTheDocument();
+    expect(cozy.container.querySelectorAll('.stolen-siren')).toHaveLength(0);
+  });
+
+  it('onShown is called once', () => {
+    const onShown = vi.fn();
+    const ui = <StolenOverlay stealer="Kyle" victim="Ana" gift={14} onSpinAgain={vi.fn()} onShown={onShown} />;
+    const { rerender } = render(ui);
+    rerender(ui);
+    expect(onShown).toHaveBeenCalledTimes(1);
   });
 });

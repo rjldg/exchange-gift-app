@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { DEFAULT_TITLE, createGame } from './game/engine';
 import { canUndo, record, startHistory, undo, type History } from './game/history';
 import { SAMPLE_NAMES } from './game/names';
@@ -6,20 +7,28 @@ import {
   clearGame,
   getStorage,
   loadGame,
+  loadLook,
   loadMuted,
   loadSetup,
   saveGame,
+  saveLook,
   saveMuted,
   saveSetup,
   type SetupDraft,
 } from './game/persistence';
 import { randomIndex, type RandomIndex } from './game/random';
 import type { Action } from './game/types';
+import { LookProvider } from './looks/LookContext';
+import { MotionModeProvider } from './motion/MotionMode';
+import { isTypingTarget } from './screens/game/shortcuts';
+import type { LookId } from './looks/looks';
 import { EndScreen } from './screens/end/EndScreen';
 import { GameScreen } from './screens/game/GameScreen';
 import { StartScreen } from './screens/start/StartScreen';
 import { createSoundEngine, type SoundEngine } from './sound/sound';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { toggleFullscreen } from './ui/fullscreen';
+import { useWakeLock } from './ui/wakeLock';
 import { SPIN_DURATION_MS } from './wheel/spin';
 
 export interface AppProps {
@@ -27,6 +36,7 @@ export interface AppProps {
   random?: RandomIndex;
   spinDurationMs?: number;
   sound?: SoundEngine;
+  shuffleRandom?: RandomIndex;
 }
 
 interface InitialData {
@@ -86,6 +96,7 @@ export default function App({
   random = randomIndex,
   spinDurationMs = SPIN_DURATION_MS,
   sound: soundProp,
+  shuffleRandom = randomIndex,
 }: AppProps) {
   const storage = useMemo(
     () => (storageProp !== undefined ? storageProp : getStorage()),
@@ -101,10 +112,31 @@ export default function App({
   const [muted, setMuted] = useState<boolean>(initial.muted);
   const [notice, setNotice] = useState<string | null>(initial.notice);
   const [fatalError, setFatalError] = useState<string | null>(null);
+  const [lookId, setLookId] = useState<LookId>(() => loadLook(storage));
+
+  // Set before the browser paints, so a saved look never flashes the default first.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.look = lookId;
+  }, [lookId]);
 
   useEffect(() => {
     sound.setMuted(muted);
   }, [sound, muted]);
+
+  // Covers the game and end screens: the start screen is fine to let the device sleep.
+  useWakeLock(view === 'game' && history !== null);
+
+  // F toggles fullscreen on every screen, but not while typing or while a pop-up is open.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      void toggleFullscreen();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const activeTitle =
@@ -123,7 +155,7 @@ export default function App({
 
   function handleStart(title: string, players: string[]) {
     try {
-      const game = createGame(title, players);
+      const game = createGame(title, players, shuffleRandom);
       const next = startHistory(game);
       setHistory(next);
       saveGame(storage, next);
@@ -173,6 +205,16 @@ export default function App({
     });
   }
 
+  // Saving can fail in a private window; the look still changes for this visit.
+  function handleLookChange(id: LookId) {
+    saveLook(storage, id);
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => flushSync(() => setLookId(id)));
+    } else {
+      setLookId(id);
+    }
+  }
+
   function handleRestartOrNewGame() {
     if (history) {
       const draft: SetupDraft = {
@@ -193,52 +235,64 @@ export default function App({
     setView('start');
   }
 
+  const screenKey = view === 'game' && history ? (history.present.phase.kind === 'over' ? 'end' : 'game') : 'start';
+
   return (
-    <ErrorBoundary onReset={handleBackToStartFromError}>
-      {fatalError !== null ? (
-        <div className="fatal-screen" role="alert">
-          <div className="dialog-card">
-            <h1 className="dialog-title">Something went wrong</h1>
-            <p className="dialog-body">{fatalError}</p>
-            <div className="dialog-actions">
-              <button type="button" className="btn-red" onClick={handleBackToStartFromError}>
-                Back to start screen
-              </button>
+    <MotionModeProvider>
+      <LookProvider look={lookId}>
+        <ErrorBoundary onReset={handleBackToStartFromError}>
+          {fatalError !== null ? (
+            <div className="fatal-screen" role="alert">
+              <div className="dialog-card">
+                <h1 className="dialog-title">Something went wrong</h1>
+                <p className="dialog-body">{fatalError}</p>
+                <div className="dialog-actions">
+                  <button type="button" className="btn-red" onClick={handleBackToStartFromError}>
+                    Back to start screen
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      ) : view === 'game' && history ? (
-        history.present.phase.kind === 'over' ? (
-          <EndScreen
-            state={history.present}
-            sound={sound}
-            onNewGame={handleRestartOrNewGame}
-          />
-        ) : (
-          <GameScreen
-            state={history.present}
-            canUndo={canUndo(history)}
-            muted={muted}
-            sound={sound}
-            random={random}
-            spinDurationMs={spinDurationMs}
-            onAction={act}
-            onUndo={handleUndo}
-            onToggleMute={handleToggleMute}
-            onRestart={handleRestartOrNewGame}
-          />
-        )
-      ) : (
-        <StartScreen
-          initialTitle={setupDraft.title}
-          initialPlayers={setupDraft.players}
-          canResume={canResume}
-          notice={notice}
-          onDraftChange={handleDraftChange}
-          onStart={handleStart}
-          onResume={handleResume}
-        />
-      )}
-    </ErrorBoundary>
+          ) : (
+            <div className="screen-fade" key={screenKey}>
+              {view === 'game' && history ? (
+                history.present.phase.kind === 'over' ? (
+                  <EndScreen
+                    state={history.present}
+                    sound={sound}
+                    onNewGame={handleRestartOrNewGame}
+                  />
+                ) : (
+                  <GameScreen
+                    state={history.present}
+                    canUndo={canUndo(history)}
+                    muted={muted}
+                    sound={sound}
+                    random={random}
+                    spinDurationMs={spinDurationMs}
+                    onAction={act}
+                    onUndo={handleUndo}
+                    onToggleMute={handleToggleMute}
+                    onRestart={handleRestartOrNewGame}
+                    onLookChange={handleLookChange}
+                  />
+                )
+              ) : (
+                <StartScreen
+                  initialTitle={setupDraft.title}
+                  initialPlayers={setupDraft.players}
+                  canResume={canResume}
+                  notice={notice}
+                  onDraftChange={handleDraftChange}
+                  onStart={handleStart}
+                  onResume={handleResume}
+                  onLookChange={handleLookChange}
+                />
+              )}
+            </div>
+          )}
+        </ErrorBoundary>
+      </LookProvider>
+    </MotionModeProvider>
   );
 }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { FullscreenButton } from '../../ui/fullscreen';
+import { SHORTCUT_LINES } from './shortcuts';
 
 export interface CornerControlsProps {
   canUndo: boolean;
@@ -9,6 +11,7 @@ export interface CornerControlsProps {
   onToggleMute: () => void;
   onOpenAddPlayer: () => void;
   onRestart: () => void;
+  onOpenLook?: () => void;
 }
 
 export function CornerControls({
@@ -19,6 +22,7 @@ export function CornerControls({
   onToggleMute,
   onOpenAddPlayer,
   onRestart,
+  onOpenLook,
 }: CornerControlsProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
@@ -117,6 +121,8 @@ export function CornerControls({
         )}
       </button>
 
+      <FullscreenButton />
+
       <div className="corner-menu-wrap">
         <button
           type="button"
@@ -152,6 +158,20 @@ export function CornerControls({
             >
               Add player
             </button>
+            {onOpenLook && (
+              // Stays enabled while a wheel spins: changing the look never touches the game.
+              <button
+                type="button"
+                role="menuitem"
+                className="corner-menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenLook();
+                }}
+              >
+                Change look
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
@@ -163,6 +183,14 @@ export function CornerControls({
             >
               Restart game
             </button>
+            <div className="corner-menu-keys" role="none">
+              <div className="corner-menu-keys-title">Keyboard shortcuts</div>
+              <ul>
+                {SHORTCUT_LINES.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </div>

@@ -1,0 +1,18 @@
+/* The fullscreen button's corner on the start and end screens. */
+.corner-controls.screen-corner:empty {
+  display: none;
+}
+
+/* On phones the title spans the full width, so the button takes its own row above it. */
+@media (max-width: 899.98px), (orientation: portrait) {
+  .corner-controls.screen-corner {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: -6px;
+  }
+
+  .screen-corner .corner-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
