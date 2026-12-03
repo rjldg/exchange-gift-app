@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLook } from '../looks/LookContext';
 import { STEAL_OFF_WHEEL, type LightStyle } from '../looks/looks';
 import {
@@ -63,6 +63,18 @@ function placeLights(style: LightStyle, count: number, radius: number, colorCoun
   return lights;
 }
 
+const sameList = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((item, i) => item === b[i]);
+
+// The position of the one entry taken out of `before` to give `after`, or -1 for any other change.
+function removedIndex(before: readonly string[], after: readonly string[]): number {
+  if (before.length !== after.length + 1) return -1;
+  let i = 0;
+  while (i < after.length && before[i] === after[i]) i++;
+  for (let j = i; j < after.length; j++) if (before[j + 1] !== after[j]) return -1;
+  return i;
+}
+
 export function Wheel({
   labels,
   variant,
@@ -88,6 +100,30 @@ export function Wheel({
 
   const onTickRef = useRef(onTick);
   onTickRef.current = onTick;
+
+  // A slice that just left the wheel shrinks away for a moment before the wheel closes the gap.
+  const [knownLabels, setKnownLabels] = useState(labels);
+  const [knownSpinId, setKnownSpinId] = useState(spin?.id ?? null);
+  const [leaving, setLeaving] = useState<{ labels: string[]; index: number } | null>(null);
+  let nextLeaving = leaving;
+  if (!sameList(labels, knownLabels)) {
+    setKnownLabels(labels);
+    const index = removedIndex(knownLabels, labels);
+    const popOut = index >= 0 && document.documentElement.dataset.motion !== 'reduced';
+    nextLeaving = popOut ? { labels: knownLabels, index } : null;
+  }
+  if ((spin?.id ?? null) !== knownSpinId) {
+    setKnownSpinId(spin?.id ?? null);
+    // A new spin must use the wheel as it is now, so a pop-out still playing ends at once.
+    nextLeaving = null;
+  }
+  if (nextLeaving !== leaving) setLeaving(nextLeaving);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const id = window.setTimeout(() => setLeaving(null), 400);
+    return () => window.clearTimeout(id);
+  }, [leaving]);
 
   // When reloading or entering a highlighted state without an active spin,
   // align the highlighted slice under the 12 o'clock pointer if it isn't already there.
@@ -151,7 +187,9 @@ export function Wheel({
     [lightSettings.style, lightSettings.count, lightSettings.radius, lightSettings.colors.length],
   );
 
-  const n = labels.length;
+  const shownLabels = leaving ? leaving.labels : labels;
+  const shownHighlight = leaving ? leaving.index : highlightIndex;
+  const n = shownLabels.length;
   const step = n > 0 ? 360 / n : 360;
   const palette = settings.slices;
   const colorIndexes = sliceColorIndexes(n, palette.length);
@@ -240,8 +278,9 @@ export function Wheel({
         {n === 0 ? (
           <circle cx={0} cy={0} r={WHEEL_RADIUS} fill={settings.empty} />
         ) : (
-          labels.map((label, i) => {
-            const highlighted = highlightIndex === i;
+          shownLabels.map((label, i) => {
+            const highlighted = shownHighlight === i;
+            const isLeaving = leaving?.index === i;
             const color = palette[colorIndexes[i]];
             const fill = highlighted ? settings.highlight.fill : color.fill;
             const textColor = highlighted ? settings.highlight.text : color.text;
@@ -254,6 +293,8 @@ export function Wheel({
                 key={`${i}-${label}`}
                 data-slice=""
                 data-highlight={highlighted ? 'true' : 'false'}
+                data-leaving={isLeaving ? 'true' : undefined}
+                className={isLeaving ? 'wheel-slice--leaving' : undefined}
               >
                 <path
                   d={slicePath(i, n)}

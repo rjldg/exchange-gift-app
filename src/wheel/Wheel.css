@@ -117,3 +117,26 @@
   opacity: 0.4;
   fill: var(--bulb-dim);
 }
+
+/* A won slice shrinks and fades before it leaves the wheel. */
+.wheel-slice--leaving {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheel-slice-out 0.4s ease-in forwards;
+}
+
+@keyframes wheel-slice-out {
+  to {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+/* Wheels ease between lit and dimmed instead of snapping. */
+.wheel-rotator,
+.wheel-ring,
+.wheel-hub,
+.wheel-pointer,
+.wheel-glow {
+  transition: filter 0.6s ease, opacity 0.6s ease;
+}

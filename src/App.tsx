@@ -17,6 +17,7 @@ import {
 import { randomIndex, type RandomIndex } from './game/random';
 import type { Action } from './game/types';
 import { LookProvider } from './looks/LookContext';
+import { MotionModeProvider } from './motion/MotionMode';
 import type { LookId } from './looks/looks';
 import { EndScreen } from './screens/end/EndScreen';
 import { GameScreen } from './screens/game/GameScreen';
@@ -202,54 +203,62 @@ export default function App({
     setView('start');
   }
 
+  const screenKey = view === 'game' && history ? (history.present.phase.kind === 'over' ? 'end' : 'game') : 'start';
+
   return (
-    <LookProvider look={lookId}>
-      <ErrorBoundary onReset={handleBackToStartFromError}>
-        {fatalError !== null ? (
-          <div className="fatal-screen" role="alert">
-            <div className="dialog-card">
-              <h1 className="dialog-title">Something went wrong</h1>
-              <p className="dialog-body">{fatalError}</p>
-              <div className="dialog-actions">
-                <button type="button" className="btn-red" onClick={handleBackToStartFromError}>
-                  Back to start screen
-                </button>
+    <MotionModeProvider>
+      <LookProvider look={lookId}>
+        <ErrorBoundary onReset={handleBackToStartFromError}>
+          {fatalError !== null ? (
+            <div className="fatal-screen" role="alert">
+              <div className="dialog-card">
+                <h1 className="dialog-title">Something went wrong</h1>
+                <p className="dialog-body">{fatalError}</p>
+                <div className="dialog-actions">
+                  <button type="button" className="btn-red" onClick={handleBackToStartFromError}>
+                    Back to start screen
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ) : view === 'game' && history ? (
-          history.present.phase.kind === 'over' ? (
-            <EndScreen
-              state={history.present}
-              sound={sound}
-              onNewGame={handleRestartOrNewGame}
-            />
           ) : (
-            <GameScreen
-              state={history.present}
-              canUndo={canUndo(history)}
-              muted={muted}
-              sound={sound}
-              random={random}
-              spinDurationMs={spinDurationMs}
-              onAction={act}
-              onUndo={handleUndo}
-              onToggleMute={handleToggleMute}
-              onRestart={handleRestartOrNewGame}
-            />
-          )
-        ) : (
-          <StartScreen
-            initialTitle={setupDraft.title}
-            initialPlayers={setupDraft.players}
-            canResume={canResume}
-            notice={notice}
-            onDraftChange={handleDraftChange}
-            onStart={handleStart}
-            onResume={handleResume}
-          />
-        )}
-      </ErrorBoundary>
-    </LookProvider>
+            <div className="screen-fade" key={screenKey}>
+              {view === 'game' && history ? (
+                history.present.phase.kind === 'over' ? (
+                  <EndScreen
+                    state={history.present}
+                    sound={sound}
+                    onNewGame={handleRestartOrNewGame}
+                  />
+                ) : (
+                  <GameScreen
+                    state={history.present}
+                    canUndo={canUndo(history)}
+                    muted={muted}
+                    sound={sound}
+                    random={random}
+                    spinDurationMs={spinDurationMs}
+                    onAction={act}
+                    onUndo={handleUndo}
+                    onToggleMute={handleToggleMute}
+                    onRestart={handleRestartOrNewGame}
+                  />
+                )
+              ) : (
+                <StartScreen
+                  initialTitle={setupDraft.title}
+                  initialPlayers={setupDraft.players}
+                  canResume={canResume}
+                  notice={notice}
+                  onDraftChange={handleDraftChange}
+                  onStart={handleStart}
+                  onResume={handleResume}
+                />
+              )}
+            </div>
+          )}
+        </ErrorBoundary>
+      </LookProvider>
+    </MotionModeProvider>
   );
 }

@@ -4,11 +4,16 @@ export type BurstKind = 'gift' | 'finale' | 'sparkle';
 
 // Colours come from the active look; origin is a point on screen from 0 to 1 on each axis.
 export function burst(kind: BurstKind, colors: readonly string[], origin?: { x: number; y: number }): void {
+  // Slow devices get half the particles; reduce motion gets a quarter and no sparkles at all.
+  const mode = document.documentElement.dataset.motion;
+  if (kind === 'sparkle' && mode === 'reduced') return;
+  const share = mode === 'reduced' ? 0.25 : mode === 'lite' ? 0.5 : 1;
+  const count = (n: number) => Math.round(n * share);
   const palette = [...colors];
 
   if (kind === 'gift') {
     void confetti({
-      particleCount: 120,
+      particleCount: count(120),
       spread: 80,
       origin: origin ?? { x: 0.5, y: 0.5 },
       colors: palette,
@@ -19,7 +24,7 @@ export function burst(kind: BurstKind, colors: readonly string[], origin?: { x: 
   if (kind === 'sparkle') {
     // A small, slow, short-lived puff where someone tapped the backdrop.
     void confetti({
-      particleCount: 16,
+      particleCount: count(16),
       spread: 360,
       startVelocity: 9,
       gravity: 0.35,
@@ -42,7 +47,7 @@ export function burst(kind: BurstKind, colors: readonly string[], origin?: { x: 
   for (const shot of shots) {
     window.setTimeout(() => {
       void confetti({
-        particleCount: 110,
+        particleCount: count(110),
         spread: 85,
         origin: { x: shot.x, y: 0.55 },
         colors: palette,

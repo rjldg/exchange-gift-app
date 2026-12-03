@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { LookProvider } from '../looks/LookContext';
 import { LOOK_IDS, type LookId } from '../looks/looks';
 import { STEAL_OFF_COLORS } from './geometry';
@@ -33,6 +33,41 @@ describe('Wheel', () => {
     expect(onLanded).toHaveBeenCalledTimes(1);
     expect(onLanded).toHaveBeenCalledWith(2);
     expect(onTick).toHaveBeenCalled();
+  });
+});
+
+describe('Wheel pop-out', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    delete document.documentElement.dataset.motion;
+  });
+
+  it('won slice pops out, then leaves', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Wheel labels={['A', 'B', 'C']} variant="names" lit />);
+    rerender(<Wheel labels={['A', 'C']} variant="names" lit />);
+    expect(labelsOf()).toEqual(['A', 'B', 'C']);
+    expect(screen.getByText('B').closest('[data-slice]')).toHaveAttribute('data-leaving', 'true');
+    act(() => vi.advanceTimersByTime(400));
+    expect(labelsOf()).toEqual(['A', 'C']);
+  });
+
+  it('spinning during a pop-out uses the new list', () => {
+    const onLanded = vi.fn();
+    const { rerender } = render(<Wheel labels={['A', 'B', 'C']} variant="names" lit onLanded={onLanded} />);
+    rerender(<Wheel labels={['A', 'C']} variant="names" lit onLanded={onLanded} />);
+    rerender(
+      <Wheel labels={['A', 'C']} variant="names" lit onLanded={onLanded} spin={{ id: 1, index: 1, durationMs: 0 }} />,
+    );
+    expect(labelsOf()).toEqual(['A', 'C']);
+    expect(onLanded).toHaveBeenCalledWith(1);
+  });
+
+  it('no pop-out under reduced motion', () => {
+    document.documentElement.dataset.motion = 'reduced';
+    const { rerender } = render(<Wheel labels={['A', 'B', 'C']} variant="names" lit />);
+    rerender(<Wheel labels={['A', 'C']} variant="names" lit />);
+    expect(labelsOf()).toEqual(['A', 'C']);
   });
 });
 

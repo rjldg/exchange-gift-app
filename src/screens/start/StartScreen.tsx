@@ -1,8 +1,12 @@
-import { useState, type ClipboardEvent, type FormEvent } from 'react';
+import { useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { DEFAULT_TITLE, MAX_TITLE_LENGTH } from '../../game/engine';
 import { addNames, checkNewName, parseNameList } from '../../game/names';
 import type { SetupDraft } from '../../game/persistence';
 import { Backdrop } from '../../looks/Backdrop';
+import { useLook } from '../../looks/LookContext';
+import { useMotionMode } from '../../motion/MotionMode';
+import { useParallax } from '../../motion/useParallax';
+import { useSparkles } from '../../motion/useSparkles';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import './StartScreen.css';
 
@@ -25,6 +29,11 @@ export function StartScreen({
   onStart,
   onResume,
 }: StartScreenProps) {
+  const look = useLook();
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const { mode } = useMotionMode();
+  useParallax(stageRef, mode === 'full');
+  useSparkles(stageRef, look.sparkles, mode !== 'reduced');
   const [title, setTitle] = useState(initialTitle);
   const [players, setPlayers] = useState<string[]>(() => [...initialPlayers]);
   const [inputValue, setInputValue] = useState('');
@@ -109,7 +118,7 @@ export function StartScreen({
   const giftRange = players.length > 0 ? `1\u2013${players.length}` : '0';
 
   return (
-    <div className="stage start-stage">
+    <div ref={stageRef} className="stage start-stage">
       <Backdrop />
 
       <div className="canvas start-canvas">

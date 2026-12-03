@@ -1,0 +1,67 @@
+/* Smooth steps between moments. Under "reduce motion" the slides and pops become plain fades. */
+:root {
+  --tr-rise: 1.4cqw;
+  --tr-scale: 0.94;
+}
+
+:root[data-motion='reduced'] {
+  --tr-rise: 0px;
+  --tr-scale: 1;
+}
+
+@keyframes tr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--tr-rise));
+  }
+}
+
+@keyframes tr-pop {
+  from {
+    opacity: 0;
+    transform: scale(var(--tr-scale));
+  }
+}
+
+/* Moving between the start, game and end screens. */
+.screen-fade {
+  animation: tr-fade 0.4s ease-out backwards;
+}
+
+/* The banner remounts on every step; its lines slide up one after another. */
+.game-banner .game-kicker,
+.game-banner .game-who-name,
+.game-banner .game-who-sub,
+.game-phone-banner .game-kicker,
+.game-phone-banner .game-who-name,
+.game-phone-banner .game-who-sub {
+  animation: tr-rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+
+.game-banner .game-who-name,
+.game-phone-banner .game-who-name {
+  animation-delay: 0.06s;
+}
+
+.game-banner .game-who-sub,
+.game-phone-banner .game-who-sub {
+  animation-delay: 0.12s;
+}
+
+/* Pop-ups, the picker and menus scale and fade in. */
+.dialog-card,
+.steal-picker-modal,
+.corner-menu,
+.claims-dialog {
+  animation: tr-pop 0.2s ease-out backwards;
+}
+
+:root[data-motion='reduced'] .stolen-stamp {
+  animation-name: tr-fade;
+}

@@ -3,6 +3,9 @@ import { burst } from '../../effects/confetti';
 import type { GameState } from '../../game/types';
 import { Backdrop } from '../../looks/Backdrop';
 import { useLook } from '../../looks/LookContext';
+import { useMotionMode } from '../../motion/MotionMode';
+import { useParallax } from '../../motion/useParallax';
+import { useSparkles } from '../../motion/useSparkles';
 import type { SoundEngine } from '../../sound/sound';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import './EndScreen.css';
@@ -16,6 +19,10 @@ export interface EndScreenProps {
 export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
   const look = useLook();
   const [confirmNewGame, setConfirmNewGame] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const { mode } = useMotionMode();
+  useParallax(stageRef, mode === 'full');
+  useSparkles(stageRef, look.sparkles, mode !== 'reduced');
   const celebratedRef = useRef(false);
 
   useEffect(() => {
@@ -40,7 +47,7 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
           : ' end-list--cols-5';
 
   return (
-    <div className="stage end-stage">
+    <div ref={stageRef} className="stage end-stage">
       <Backdrop />
 
       <div className="canvas end-canvas">

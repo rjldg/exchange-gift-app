@@ -7,6 +7,9 @@ import { Backdrop } from '../../looks/Backdrop';
 import { useLook } from '../../looks/LookContext';
 import { displayName } from '../../looks/looks';
 import { useStageMotion } from '../../motion/useStageMotion';
+import { useMotionMode } from '../../motion/MotionMode';
+import { useParallax } from '../../motion/useParallax';
+import { useSparkles } from '../../motion/useSparkles';
 import type { SoundEngine } from '../../sound/sound';
 import { SPIN_DURATION_MS } from '../../wheel/spin';
 import { Wheel, type SpinRequest } from '../../wheel/Wheel';
@@ -52,6 +55,9 @@ export function GameScreen({
   const layout = useLayout();
   const look = useLook();
   const motion = useStageMotion();
+  const { mode } = useMotionMode();
+  useParallax(motion.stageRef, mode === 'full');
+  useSparkles(motion.stageRef, look.sparkles, mode !== 'reduced');
   const [spin, setSpin] = useState<ActiveSpin | null>(null);
   const [stealOffSpinning, setStealOffSpinning] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -172,6 +178,8 @@ export function GameScreen({
     dismissedStolenFor !== state;
   const isStageDimmed = isStealOff || pickerOpen;
 
+  // A new key per step remounts the banner, so its lines slide in again.
+  const bannerKey = `${JSON.stringify(state.phase)}|${state.claims.length}`;
   let bannerKicker = '';
   let bannerHeadline: React.ReactNode = null;
 
@@ -247,7 +255,7 @@ export function GameScreen({
             <div className="game-title">{state.title}</div>
 
             {!isStealOff && (
-              <header className="game-banner">
+              <header className="game-banner" key={bannerKey}>
                 <div className="game-kicker">{bannerKicker}</div>
                 <div className="game-who">{bannerHeadline}</div>
               </header>
@@ -372,7 +380,7 @@ export function GameScreen({
 
           {!isStealOff && (
             <div className="game-phone-body">
-              <header className="game-phone-banner">
+              <header className="game-phone-banner" key={bannerKey}>
                 <div className="game-kicker">{bannerKicker}</div>
                 <div className="game-who">{bannerHeadline}</div>
               </header>

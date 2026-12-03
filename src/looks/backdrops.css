@@ -434,3 +434,47 @@
   animation-play-state: running;
   transition: opacity 0.2s;
 }
+
+/* ---------- Mouse-follow depth: farther layers move less ---------- */
+
+.bd-layer {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.bd-far {
+  transform: translate(calc(var(--px, 0) * -0.8cqw), calc(var(--py, 0) * -0.5cqw));
+}
+
+.bd-mid {
+  transform: translate(calc(var(--px, 0) * -1.6cqw), calc(var(--py, 0) * -1cqw));
+}
+
+.bd-near {
+  transform: translate(calc(var(--px, 0) * -2.8cqw), calc(var(--py, 0) * -1.7cqw));
+}
+
+/* ---------- Reduce motion: a still backdrop, still lights and no shaking ---------- */
+
+:root[data-motion='reduced'] .backdrop *,
+:root[data-motion='reduced'] .wheel-light,
+:root[data-motion='reduced'] .stolen-siren {
+  animation-play-state: paused !important;
+}
+
+:root[data-motion='reduced'] .stage--alarm .canvas,
+:root[data-motion='reduced'] .stage--alarm .game-phone {
+  animation: none;
+}
+
+/* ---------- Lite mode for slow devices: no blur, fewer stars, flakes and bulbs ---------- */
+
+:root[data-motion='lite'] .bd-bokeh,
+:root[data-motion='lite'] .bd-aurora {
+  filter: none;
+}
+
+:root[data-motion='lite'] .bd-snow--far,
+:root[data-motion='lite'] .bd-stars,
+:root[data-motion='lite'] .bd-string-bulb:nth-of-type(even) {
+  display: none;
+}
