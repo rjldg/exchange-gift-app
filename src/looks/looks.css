@@ -31,6 +31,7 @@
   --panel-border: #ffd84d;
   --toast-bg: linear-gradient(#2c050c, #160206);
   --glass: rgba(0, 0, 0, 0.3);
+  --ticker-bg: rgba(0, 0, 0, 0.32);
   --scrim-rgb: 12 1 4;
   --font-display: 'Bungee', sans-serif;
   --font-display-weight: 400;
@@ -72,6 +73,7 @@
   --panel-border: #d4a73a;
   --toast-bg: linear-gradient(#0f3828, #061a10);
   --glass: rgba(6, 26, 16, 0.55);
+  --ticker-bg: rgba(6, 26, 16, 0.55);
   --scrim-rgb: 3 14 9;
   /* Playfair is only for the title, headlines and the stamp; buttons and labels stay in Montserrat. */
   --font-display: 'Playfair Display', Georgia, serif;
@@ -112,6 +114,8 @@
   --panel-border: #9db7ff;
   --toast-bg: linear-gradient(#0d1846, #050919);
   --glass: rgba(5, 9, 25, 0.5);
+  /* Solid enough to read over the snowy hill. */
+  --ticker-bg: rgba(5, 9, 25, 0.82);
   --scrim-rgb: 2 4 14;
   --font-display: 'Fredoka', sans-serif;
   --font-display-weight: 700;

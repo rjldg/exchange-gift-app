@@ -2,6 +2,7 @@ import { useState, type ClipboardEvent, type FormEvent } from 'react';
 import { DEFAULT_TITLE, MAX_TITLE_LENGTH } from '../../game/engine';
 import { addNames, checkNewName, parseNameList } from '../../game/names';
 import type { SetupDraft } from '../../game/persistence';
+import { Backdrop } from '../../looks/Backdrop';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import './StartScreen.css';
 
@@ -109,9 +110,7 @@ export function StartScreen({
 
   return (
     <div className="stage start-stage">
-      <div className="stage-beam stage-beam--left" aria-hidden="true" />
-      <div className="stage-beam stage-beam--right" aria-hidden="true" />
-      <div className="stage-floor" aria-hidden="true" />
+      <Backdrop />
 
       <div className="canvas start-canvas">
         <header className="start-top">

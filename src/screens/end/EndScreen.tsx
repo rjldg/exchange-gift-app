@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { burst } from '../../effects/confetti';
 import type { GameState } from '../../game/types';
+import { Backdrop } from '../../looks/Backdrop';
 import type { SoundEngine } from '../../sound/sound';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import './EndScreen.css';
@@ -38,9 +39,7 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
 
   return (
     <div className="stage end-stage">
-      <div className="stage-beam stage-beam--left" aria-hidden="true" />
-      <div className="stage-beam stage-beam--right" aria-hidden="true" />
-      <div className="stage-floor" aria-hidden="true" />
+      <Backdrop />
 
       <div className="canvas end-canvas">
         <header className="end-header">
