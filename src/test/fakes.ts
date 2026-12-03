@@ -1,4 +1,6 @@
+import { vi } from 'vitest';
 import type { RandomIndex } from '../game/random';
+import type { SoundEngine } from '../sound/sound';
 
 export function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -50,5 +52,22 @@ export function sequence(...indexes: number[]): RandomIndex {
       throw new Error('sequence exhausted');
     }
     return indexes[i++];
+  };
+}
+
+export function silentSound(): SoundEngine {
+  let isMuted = false;
+  return {
+    get muted() {
+      return isMuted;
+    },
+    unlock: vi.fn(),
+    setMuted: vi.fn((m: boolean) => {
+      isMuted = m;
+    }),
+    tick: vi.fn(),
+    land: vi.fn(),
+    stolen: vi.fn(),
+    celebrate: vi.fn(),
   };
 }
