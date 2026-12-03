@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { saveGame, loadGame, clearGame, saveSetup, loadSetup, saveMuted, loadMuted, getStorage, GAME_KEY } from './persistence';
+import { saveGame, loadGame, clearGame, saveSetup, loadSetup, saveMuted, loadMuted, saveLook, loadLook, getStorage, GAME_KEY } from './persistence';
 import { startHistory, record } from './history';
 import { createGame } from './engine';
 import type { Action } from './types';
@@ -61,6 +61,29 @@ describe('persistence', () => {
     expect(loadMuted(s)).toBe(false);
     saveMuted(s, true);
     expect(loadMuted(s)).toBe(true);
+  });
+  it('round-trips the look', () => {
+    const s = memoryStorage();
+    saveLook(s, 'winter');
+    expect(loadLook(s)).toBe('winter');
+  });
+  it('bad or missing look falls back to gameshow', () => {
+    const s = memoryStorage();
+    expect(loadLook(s)).toBe('gameshow');
+    for (const bad of ['', 'neon', 'Cozy']) {
+      s.setItem('gift-exchange:look', bad);
+      expect(loadLook(s)).toBe('gameshow');
+    }
+    expect(loadLook(null)).toBe('gameshow');
+    expect(loadLook(failingStorage())).toBe('gameshow');
+    const blocked = Object.assign(memoryStorage(), {
+      getItem(): string | null {
+        throw new Error('blocked');
+      },
+    });
+    expect(loadLook(blocked)).toBe('gameshow');
+    expect(() => saveLook(failingStorage(), 'cozy')).not.toThrow();
+    expect(() => saveLook(null, 'cozy')).not.toThrow();
   });
   describe('getStorage', () => {
     const real = Object.getOwnPropertyDescriptor(window, 'localStorage')!;

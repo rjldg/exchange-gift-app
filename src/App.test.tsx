@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect } from 'vitest';
+import { createGame } from './game/engine';
+import { record, startHistory } from './game/history';
 import { GAME_KEY } from './game/persistence';
+import type { Action } from './game/types';
 import { EndScreen } from './screens/end/EndScreen';
 import { memoryStorage, sequence, silentSound } from './test/fakes';
 import App from './App';
@@ -253,6 +256,40 @@ describe('App full-game flows', () => {
     expect(screen.getByRole('button', { name: 'Remove Ana' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove Ben' })).toBeInTheDocument();
     expect(screen.getByText(/2 players/)).toBeInTheDocument();
+  });
+
+  it('applies the default look', () => {
+    delete document.documentElement.dataset.look;
+    render(<App storage={memoryStorage()} spinDurationMs={0} sound={silentSound()} />);
+
+    expect(document.documentElement.dataset.look).toBe('gameshow');
+  });
+
+  it('restores a saved look', () => {
+    const s = memoryStorage();
+    s.setItem('gift-exchange:look', 'cozy');
+    render(<App storage={s} spinDurationMs={0} sound={silentSound()} />);
+
+    expect(document.documentElement.dataset.look).toBe('cozy');
+  });
+
+  it('old saves resume in the default look', async () => {
+    const user = userEvent.setup();
+    const s = memoryStorage();
+    // A save from before looks existed: a game in the steal window and no look key.
+    const actions: Action[] = [
+      { type: 'nameLanded', name: 'Ana' },
+      { type: 'giftLanded', gift: 1 },
+    ];
+    const history = actions.reduce(record, startHistory(createGame('Party', ['Ana', 'Ben', 'Carla'])));
+    s.setItem(GAME_KEY, JSON.stringify({ version: 1, history }));
+    delete document.documentElement.dataset.look;
+    render(<App storage={s} spinDurationMs={0} sound={silentSound()} />);
+
+    await user.click(screen.getByRole('button', { name: 'Resume the game in progress' }));
+
+    expect(screen.getByText('GIFT CLAIMED')).toBeInTheDocument();
+    expect(document.documentElement.dataset.look).toBe('gameshow');
   });
 
   it('displays all 25 players in a 5-column grid on the end screen', () => {

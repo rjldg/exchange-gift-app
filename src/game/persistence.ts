@@ -1,3 +1,4 @@
+import { DEFAULT_LOOK, isLookId, type LookId } from '../looks/looks';
 import { assertInvariants } from './engine';
 import type { History } from './history';
 import type { Claim, GameState, Phase } from './types';
@@ -5,6 +6,7 @@ import type { Claim, GameState, Phase } from './types';
 export const GAME_KEY = 'gift-exchange:game';
 export const SETUP_KEY = 'gift-exchange:setup';
 export const MUTED_KEY = 'gift-exchange:muted';
+export const LOOK_KEY = 'gift-exchange:look';
 export const SAVE_VERSION = 1;
 
 export type LoadResult =
@@ -190,5 +192,24 @@ export function loadMuted(storage: Storage | null): boolean {
     return storage.getItem(MUTED_KEY) === '1';
   } catch {
     return false;
+  }
+}
+
+export function saveLook(storage: Storage | null, look: LookId): void {
+  if (!storage) return;
+  try {
+    storage.setItem(LOOK_KEY, look);
+  } catch {
+    // Blocked or full storage: the look still applies for this visit
+  }
+}
+
+export function loadLook(storage: Storage | null): LookId {
+  if (!storage) return DEFAULT_LOOK;
+  try {
+    const saved = storage.getItem(LOOK_KEY);
+    return isLookId(saved) ? saved : DEFAULT_LOOK;
+  } catch {
+    return DEFAULT_LOOK;
   }
 }

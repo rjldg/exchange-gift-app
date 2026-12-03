@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { DEFAULT_TITLE, createGame } from './game/engine';
 import { canUndo, record, startHistory, undo, type History } from './game/history';
 import { SAMPLE_NAMES } from './game/names';
@@ -6,6 +6,7 @@ import {
   clearGame,
   getStorage,
   loadGame,
+  loadLook,
   loadMuted,
   loadSetup,
   saveGame,
@@ -15,6 +16,8 @@ import {
 } from './game/persistence';
 import { randomIndex, type RandomIndex } from './game/random';
 import type { Action } from './game/types';
+import { LookProvider } from './looks/LookContext';
+import type { LookId } from './looks/looks';
 import { EndScreen } from './screens/end/EndScreen';
 import { GameScreen } from './screens/game/GameScreen';
 import { StartScreen } from './screens/start/StartScreen';
@@ -101,6 +104,12 @@ export default function App({
   const [muted, setMuted] = useState<boolean>(initial.muted);
   const [notice, setNotice] = useState<string | null>(initial.notice);
   const [fatalError, setFatalError] = useState<string | null>(null);
+  const [lookId] = useState<LookId>(() => loadLook(storage));
+
+  // Set before the browser paints, so a saved look never flashes the default first.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.look = lookId;
+  }, [lookId]);
 
   useEffect(() => {
     sound.setMuted(muted);
@@ -194,51 +203,53 @@ export default function App({
   }
 
   return (
-    <ErrorBoundary onReset={handleBackToStartFromError}>
-      {fatalError !== null ? (
-        <div className="fatal-screen" role="alert">
-          <div className="dialog-card">
-            <h1 className="dialog-title">Something went wrong</h1>
-            <p className="dialog-body">{fatalError}</p>
-            <div className="dialog-actions">
-              <button type="button" className="btn-red" onClick={handleBackToStartFromError}>
-                Back to start screen
-              </button>
+    <LookProvider look={lookId}>
+      <ErrorBoundary onReset={handleBackToStartFromError}>
+        {fatalError !== null ? (
+          <div className="fatal-screen" role="alert">
+            <div className="dialog-card">
+              <h1 className="dialog-title">Something went wrong</h1>
+              <p className="dialog-body">{fatalError}</p>
+              <div className="dialog-actions">
+                <button type="button" className="btn-red" onClick={handleBackToStartFromError}>
+                  Back to start screen
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      ) : view === 'game' && history ? (
-        history.present.phase.kind === 'over' ? (
-          <EndScreen
-            state={history.present}
-            sound={sound}
-            onNewGame={handleRestartOrNewGame}
-          />
+        ) : view === 'game' && history ? (
+          history.present.phase.kind === 'over' ? (
+            <EndScreen
+              state={history.present}
+              sound={sound}
+              onNewGame={handleRestartOrNewGame}
+            />
+          ) : (
+            <GameScreen
+              state={history.present}
+              canUndo={canUndo(history)}
+              muted={muted}
+              sound={sound}
+              random={random}
+              spinDurationMs={spinDurationMs}
+              onAction={act}
+              onUndo={handleUndo}
+              onToggleMute={handleToggleMute}
+              onRestart={handleRestartOrNewGame}
+            />
+          )
         ) : (
-          <GameScreen
-            state={history.present}
-            canUndo={canUndo(history)}
-            muted={muted}
-            sound={sound}
-            random={random}
-            spinDurationMs={spinDurationMs}
-            onAction={act}
-            onUndo={handleUndo}
-            onToggleMute={handleToggleMute}
-            onRestart={handleRestartOrNewGame}
+          <StartScreen
+            initialTitle={setupDraft.title}
+            initialPlayers={setupDraft.players}
+            canResume={canResume}
+            notice={notice}
+            onDraftChange={handleDraftChange}
+            onStart={handleStart}
+            onResume={handleResume}
           />
-        )
-      ) : (
-        <StartScreen
-          initialTitle={setupDraft.title}
-          initialPlayers={setupDraft.players}
-          canResume={canResume}
-          notice={notice}
-          onDraftChange={handleDraftChange}
-          onStart={handleStart}
-          onResume={handleResume}
-        />
-      )}
-    </ErrorBoundary>
+        )}
+      </ErrorBoundary>
+    </LookProvider>
   );
 }
