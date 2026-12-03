@@ -20,12 +20,15 @@ import { randomIndex, type RandomIndex } from './game/random';
 import type { Action } from './game/types';
 import { LookProvider } from './looks/LookContext';
 import { MotionModeProvider } from './motion/MotionMode';
+import { isTypingTarget } from './screens/game/shortcuts';
 import type { LookId } from './looks/looks';
 import { EndScreen } from './screens/end/EndScreen';
 import { GameScreen } from './screens/game/GameScreen';
 import { StartScreen } from './screens/start/StartScreen';
 import { createSoundEngine, type SoundEngine } from './sound/sound';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { toggleFullscreen } from './ui/fullscreen';
+import { useWakeLock } from './ui/wakeLock';
 import { SPIN_DURATION_MS } from './wheel/spin';
 
 export interface AppProps {
@@ -117,6 +120,21 @@ export default function App({
   useEffect(() => {
     sound.setMuted(muted);
   }, [sound, muted]);
+
+  // Covers the game and end screens: the start screen is fine to let the device sleep.
+  useWakeLock(view === 'game' && history !== null);
+
+  // F toggles fullscreen on every screen, but not while typing or while a pop-up is open.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      void toggleFullscreen();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const activeTitle =

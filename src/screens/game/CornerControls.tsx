@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { FullscreenButton } from '../../ui/fullscreen';
 
 export interface CornerControlsProps {
   canUndo: boolean;
@@ -118,6 +119,8 @@ export function CornerControls({
           </svg>
         )}
       </button>
+
+      <FullscreenButton />
 
       <div className="corner-menu-wrap">
         <button

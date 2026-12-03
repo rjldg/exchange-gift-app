@@ -10,6 +10,7 @@ import { useMotionMode } from '../../motion/MotionMode';
 import { useParallax } from '../../motion/useParallax';
 import { useSparkles } from '../../motion/useSparkles';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { FullscreenButton } from '../../ui/fullscreen';
 import './StartScreen.css';
 
 export interface StartScreenProps {
@@ -126,6 +127,9 @@ export function StartScreen({
       <Backdrop />
 
       <div className="canvas start-canvas">
+        <div className="corner-controls screen-corner">
+          <FullscreenButton />
+        </div>
         <header className="start-top">
           <div className="start-kicker">Set up your game</div>
           <div className="start-titlebox">

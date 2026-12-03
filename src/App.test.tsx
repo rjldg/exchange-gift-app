@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createGame } from './game/engine';
 import { record, startHistory } from './game/history';
 import { GAME_KEY } from './game/persistence';
@@ -334,6 +334,24 @@ describe('App full-game flows', () => {
     render(<App storage={null} spinDurationMs={0} sound={silentSound()} />);
     await user.click(screen.getByRole('button', { name: 'Winter Night Lights' }));
     expect(document.documentElement.dataset.look).toBe('winter');
+  });
+
+  it('F toggles fullscreen except while typing', async () => {
+    const user = userEvent.setup();
+    const request = vi.fn(async () => {});
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+    document.documentElement.requestFullscreen = request;
+    try {
+      render(<App storage={memoryStorage()} spinDurationMs={0} sound={silentSound()} />);
+      fireEvent.keyDown(document.body, { key: 'f' });
+      expect(request).toHaveBeenCalledTimes(1);
+
+      await user.type(screen.getByLabelText('Add a player'), 'f');
+      expect(request).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled;
+      delete (document.documentElement as { requestFullscreen?: unknown }).requestFullscreen;
+    }
   });
 
   it('displays all 25 players in a 5-column grid on the end screen', () => {

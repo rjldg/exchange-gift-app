@@ -8,6 +8,7 @@ import { useParallax } from '../../motion/useParallax';
 import { useSparkles } from '../../motion/useSparkles';
 import type { SoundEngine } from '../../sound/sound';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { FullscreenButton } from '../../ui/fullscreen';
 import './EndScreen.css';
 
 export interface EndScreenProps {
@@ -51,6 +52,9 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
       <Backdrop />
 
       <div className="canvas end-canvas">
+        <div className="corner-controls screen-corner">
+          <FullscreenButton />
+        </div>
         <header className="end-header">
           <div className="end-kicker">That&apos;s a wrap!</div>
           <h1 className="end-title">{state.title}</h1>
