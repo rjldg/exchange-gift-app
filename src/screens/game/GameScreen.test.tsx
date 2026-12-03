@@ -371,6 +371,17 @@ describe('GameScreen', () => {
     expect(onRestart).toHaveBeenCalledTimes(1);
   });
 
+  it('add player rejects lists', async () => {
+    const user = userEvent.setup();
+    const { onAction } = renderGame(createGame('Party', P3));
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Add player' }));
+    await user.type(screen.getByLabelText('Player name'), 'Zoe, Yuri');
+    await user.click(screen.getByRole('button', { name: 'ADD' }));
+    expect(screen.getByText('Add one player at a time.')).toBeInTheDocument();
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   it('ticker opens the full list', async () => {
     const user = userEvent.setup();
     const P9 = ['Ana', 'Ben', 'Carla', 'Dan', 'Ella', 'Felix', 'Gabby', 'Hannah', 'Ivan'];

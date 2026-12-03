@@ -34,9 +34,10 @@ export function checkNewName(raw: string, existing: readonly string[]): NameChec
   return { ok: true, name };
 }
 
+// Splits on line breaks, commas and semicolons, so a list pasted from a group chat just works.
 export function parseNameList(text: string): string[] {
   return text
-    .split(/\r?\n/)
+    .split(/[\r\n,;]+/)
     .map(normalizeName)
     .filter((name) => name.length > 0);
 }

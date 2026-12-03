@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { keepOrder, sequence } from '../test/fakes';
 import { createGame, applyAction, assertInvariants, eligibleStealers } from './engine';
 import { GameRuleError, type GameState, type Action } from './types';
 
@@ -192,3 +193,17 @@ function randomLegalAction(g: GameState, rnd: () => number, lateName: () => stri
     default: throw new Error('no actions after game over');
   }
 }
+
+describe('shuffled names wheel', () => {
+  it('shuffles only the names wheel when asked', () => {
+    expect(createGame('t', ['A', 'B', 'C', 'D'], keepOrder).namesWheel).toEqual(['A', 'B', 'C', 'D']);
+    const g = createGame('t', ['A', 'B', 'C', 'D'], sequence(0, 0, 0));
+    expect(g.namesWheel).toEqual(['B', 'C', 'D', 'A']);
+    expect(g.players).toEqual(['A', 'B', 'C', 'D']);
+    expect(g.giftWheel).toEqual([1, 2, 3, 4]);
+  });
+
+  it('keeps join order without a shuffle', () => {
+    expect(createGame('t', ['A', 'B', 'C']).namesWheel).toEqual(['A', 'B', 'C']);
+  });
+});

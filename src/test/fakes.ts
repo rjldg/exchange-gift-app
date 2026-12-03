@@ -55,6 +55,9 @@ export function sequence(...indexes: number[]): RandomIndex {
   };
 }
 
+// For shuffles: always picks the last place, which leaves the list in its original order.
+export const keepOrder: RandomIndex = (n) => n - 1;
+
 export function silentSound(): SoundEngine {
   let isMuted = false;
   return {

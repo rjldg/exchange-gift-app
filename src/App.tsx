@@ -36,6 +36,7 @@ export interface AppProps {
   random?: RandomIndex;
   spinDurationMs?: number;
   sound?: SoundEngine;
+  shuffleRandom?: RandomIndex;
 }
 
 interface InitialData {
@@ -95,6 +96,7 @@ export default function App({
   random = randomIndex,
   spinDurationMs = SPIN_DURATION_MS,
   sound: soundProp,
+  shuffleRandom = randomIndex,
 }: AppProps) {
   const storage = useMemo(
     () => (storageProp !== undefined ? storageProp : getStorage()),
@@ -153,7 +155,7 @@ export default function App({
 
   function handleStart(title: string, players: string[]) {
     try {
-      const game = createGame(title, players);
+      const game = createGame(title, players, shuffleRandom);
       const next = startHistory(game);
       setHistory(next);
       saveGame(storage, next);

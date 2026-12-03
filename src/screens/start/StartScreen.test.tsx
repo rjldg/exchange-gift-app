@@ -64,6 +64,24 @@ describe('StartScreen', () => {
     expect(screen.getByText('Ana is already in, so add a last initial.')).toBeInTheDocument();
   });
 
+  it('typed comma list adds each name', async () => {
+    const user = userEvent.setup();
+    renderStart({ initialPlayers: ['Ana', 'Ben'] });
+    await user.type(screen.getByLabelText('Add a player'), 'Zoe, Yuri{Enter}');
+    expect(screen.getByRole('button', { name: 'Remove Zoe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Yuri' })).toBeInTheDocument();
+    expect(screen.getByText('Added 2.')).toBeInTheDocument();
+  });
+
+  it('pasted comma list without line breaks', async () => {
+    const user = userEvent.setup();
+    renderStart({ initialPlayers: ['Ana', 'Ben'] });
+    await user.click(screen.getByLabelText('Add a player'));
+    await user.paste('Zoe, Yuri');
+    expect(screen.getByRole('button', { name: 'Remove Zoe' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Yuri' })).toBeInTheDocument();
+  });
+
   it('pastes a messy list', async () => {
     const user = userEvent.setup();
     renderStart();

@@ -58,6 +58,11 @@ export function StartScreen({
 
   function handleAddSubmit(e: FormEvent) {
     e.preventDefault();
+    const parsed = parseNameList(inputValue);
+    if (parsed.length >= 2) {
+      addList(parsed);
+      return;
+    }
     const check = checkNewName(inputValue, players);
     if (!check.ok) {
       setFeedback({ text: check.reason, isError: true });
@@ -72,11 +77,15 @@ export function StartScreen({
 
   function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
     const text = e.clipboardData.getData('text');
-    if (!/\r|\n/.test(text)) {
+    if (!/[\r\n,;]/.test(text)) {
       return;
     }
     e.preventDefault();
-    const parsed = parseNameList(text);
+    addList(parseNameList(text));
+  }
+
+  // Adds several names at once and reports what was added and what was skipped.
+  function addList(parsed: string[]) {
     const result = addNames(players, parsed);
     setPlayers(result.players);
     setInputValue('');

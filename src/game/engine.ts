@@ -1,10 +1,13 @@
 import { checkNewName, nameKey } from './names';
+import type { RandomIndex } from './random';
 import { GameRuleError, type Action, type GameState } from './types';
 
 export const DEFAULT_TITLE = 'Exchange Gift';
 export const MAX_TITLE_LENGTH = 40;
 
-export function createGame(title: string, players: readonly string[]): GameState {
+// With a shuffle, the names wheel's slice order is mixed (Fisher-Yates) so an alphabetical list
+// doesn't look alphabetical; the players list keeps join order and the gift wheel stays 1, 2, 3...
+export function createGame(title: string, players: readonly string[], shuffle?: RandomIndex): GameState {
   const trimmedTitle = title.trim();
   const cleanTitle = (trimmedTitle || DEFAULT_TITLE).slice(0, MAX_TITLE_LENGTH);
 
@@ -21,11 +24,19 @@ export function createGame(title: string, players: readonly string[]): GameState
     throw new GameRuleError('At least 2 players are needed to start.');
   }
 
+  const namesWheel = [...normalizedPlayers];
+  if (shuffle) {
+    for (let i = namesWheel.length - 1; i > 0; i--) {
+      const j = shuffle(i + 1);
+      [namesWheel[i], namesWheel[j]] = [namesWheel[j], namesWheel[i]];
+    }
+  }
+
   const giftWheel = Array.from({ length: normalizedPlayers.length }, (_, i) => i + 1);
   const state: GameState = {
     title: cleanTitle,
     players: normalizedPlayers,
-    namesWheel: [...normalizedPlayers],
+    namesWheel,
     giftWheel,
     claims: [],
     nextGift: normalizedPlayers.length + 1,
