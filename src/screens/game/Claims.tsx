@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import type { Claim } from '../../game/types';
 import { ClaimsDialog } from './ClaimsDialog';
 
@@ -16,6 +16,7 @@ export function formatClaim(claim: Claim): string {
 export function Claims({ claims, layout }: ClaimsProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const hintId = useId();
 
   if (layout === 'tv') {
     const visible = claims.slice(-6);
@@ -26,7 +27,8 @@ export function Claims({ claims, layout }: ClaimsProps) {
         <button
           type="button"
           className="claims-ticker"
-          aria-label="Show all claimed gifts"
+          aria-haspopup="dialog"
+          aria-describedby={hintId}
           onClick={() => setListOpen(true)}
         >
           <span className="claims-prefix">Claimed:</span>{' '}
@@ -45,6 +47,9 @@ export function Claims({ claims, layout }: ClaimsProps) {
               ))}
             </>
           )}
+          <span id={hintId} hidden>
+            Show all claimed gifts
+          </span>
         </button>
         {listOpen && <ClaimsDialog claims={claims} onClose={() => setListOpen(false)} />}
       </>

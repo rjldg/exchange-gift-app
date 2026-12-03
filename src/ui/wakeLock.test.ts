@@ -45,6 +45,16 @@ describe('useWakeLock', () => {
     await waitFor(() => expect(refusing.wakeLock.request).toHaveBeenCalled());
   });
 
+  it('a request already on its way is not doubled up', async () => {
+    const { nav, doc, request, sentinels } = fakeBrowser();
+    const { rerender } = renderHook(({ active }) => useWakeLock(active, nav, doc), { initialProps: { active: true } });
+    doc.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(sentinels).toHaveLength(1));
+    expect(request).toHaveBeenCalledTimes(1);
+    rerender({ active: false });
+    expect(sentinels[0].release).toHaveBeenCalled();
+  });
+
   it('does nothing while inactive', () => {
     const { nav, doc, request } = fakeBrowser();
     renderHook(() => useWakeLock(false, nav, doc));

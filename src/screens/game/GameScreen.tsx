@@ -228,11 +228,15 @@ export function GameScreen({
       e.preventDefault();
       e.stopPropagation();
     };
+    // Switching windows mid-press means the key-up never arrives here; forget those keys.
+    const onBlur = () => handled.clear();
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('keyup', onKeyUp, true);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 

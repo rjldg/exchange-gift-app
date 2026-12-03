@@ -8,15 +8,20 @@ export function useWakeLock(active: boolean, nav: Navigator = navigator, doc: Do
     if (!active || !wakeLock || typeof wakeLock.request !== 'function') return;
     let sentinel: WakeLockSentinel | null = null;
     let stopped = false;
+    // A tab can become visible again while a request is still on its way; ask only once.
+    let requesting = false;
 
     const acquire = async () => {
-      if (doc.visibilityState !== 'visible' || (sentinel && !sentinel.released)) return;
+      if (requesting || doc.visibilityState !== 'visible' || (sentinel && !sentinel.released)) return;
+      requesting = true;
       try {
         const next = await wakeLock.request('screen');
         if (stopped) void next.release().catch(() => {});
         else sentinel = next;
       } catch {
         // Refused (battery saver, policy): carry on without it.
+      } finally {
+        requesting = false;
       }
     };
     // Browsers drop the lock whenever the tab is hidden, so ask again on return.

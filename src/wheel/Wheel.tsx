@@ -256,6 +256,9 @@ export function Wheel({
           ) : (
             <radialGradient key={k} id={lightGradId(k)} cx="35%" cy="35%" r="65%">
               <stop offset="0%" stopColor="white" />
+              {lightSettings.mids?.[k] && (
+                <stop offset={lightSettings.mids[k].at} stopColor={lightSettings.mids[k].color} />
+              )}
               <stop offset="100%" stopColor={color} />
             </radialGradient>
           ),

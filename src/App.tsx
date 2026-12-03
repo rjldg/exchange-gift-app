@@ -21,7 +21,7 @@ import type { Action } from './game/types';
 import { LookProvider } from './looks/LookContext';
 import { MotionModeProvider } from './motion/MotionMode';
 import { isTypingTarget } from './screens/game/shortcuts';
-import type { LookId } from './looks/looks';
+import { LOOKS, type LookId } from './looks/looks';
 import { EndScreen } from './screens/end/EndScreen';
 import { GameScreen } from './screens/game/GameScreen';
 import { StartScreen } from './screens/start/StartScreen';
@@ -117,6 +117,14 @@ export default function App({
   // Set before the browser paints, so a saved look never flashes the default first.
   useLayoutEffect(() => {
     document.documentElement.dataset.look = lookId;
+    // The phone browser's bar takes the look's colour too.
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.append(meta);
+    }
+    meta.content = LOOKS[lookId].themeColor;
   }, [lookId]);
 
   useEffect(() => {
@@ -126,12 +134,12 @@ export default function App({
   // Covers the game and end screens: the start screen is fine to let the device sleep.
   useWakeLock(view === 'game' && history !== null);
 
-  // F toggles fullscreen on every screen, but not while typing or while a pop-up is open.
+  // F toggles fullscreen on every screen, but not while typing or while a pop-up or the menu is open.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'f' && e.key !== 'F') return;
+      if ((e.key !== 'f' && e.key !== 'F') || e.repeat) return;
       if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
       void toggleFullscreen();
     };
     window.addEventListener('keydown', onKeyDown);

@@ -114,6 +114,21 @@ describe('Wheel looks', () => {
     for (const look of LOOK_IDS) expect(iconFor(look, 'gifts'), look).toBe('gift');
   });
 
+  it('Game Show and steal-off bulbs keep their original shading', () => {
+    const stopsOf = (container: HTMLElement, selector: string) => {
+      const id = container.querySelector(selector)!.getAttribute('fill')!.slice(5, -1);
+      return [...container.querySelector(`[id="${id}"]`)!.querySelectorAll('stop')].map(
+        (s) => `${s.getAttribute('offset')} ${s.getAttribute('stop-color')}`,
+      );
+    };
+    const gameshow = inLook('gameshow', <Wheel labels={['A', 'B']} variant="names" lit />);
+    expect(stopsOf(gameshow.container, '.wheel-light')).toEqual(['0% white', '45% #ffe9a8', '100% #ffb300']);
+    gameshow.unmount();
+    const stealOff = inLook('cozy', <Wheel labels={['A', 'B']} variant="stealOff" lit />);
+    expect(stopsOf(stealOff.container, '.wheel-light:not(.wheel-light--alt)')).toEqual(['0% white', '45% #ff8a95', '100% #e0102a']);
+    expect(stopsOf(stealOff.container, '.wheel-light--alt')).toEqual(['0% white', '60% #f2f2ff', '100% #cfd3e6']);
+  });
+
   it('viewBox follows the look', () => {
     const viewBoxFor = (look: LookId) => {
       const { container, unmount } = inLook(look, <Wheel labels={['A', 'B']} variant="names" lit />);

@@ -11,7 +11,15 @@ export type LightStyle = 'sparkle' | 'string' | 'marquee';
 export interface WheelLook {
   viewBox: string;
   ring: { stops: readonly [string, string, string]; innerEdge: string; outerLine: string; glow?: string };
-  lights: { style: LightStyle; count: number; radius: number; size: number; colors: readonly string[] };
+  lights: {
+    style: LightStyle;
+    count: number;
+    radius: number;
+    size: number;
+    colors: readonly string[];
+    // Optional extra shade between the white centre and each colour, matched to colors by position.
+    mids?: readonly { at: string; color: string }[];
+  };
   hub: { stops: readonly [string, string]; stroke: string; icon: string; iconAccent: string };
   pointer: { fill: string; stroke: string; glow: boolean };
   slices: readonly SliceColor[];
@@ -29,6 +37,8 @@ export interface Look {
   stampText: string;
   uppercaseNames: boolean;
   namesIcon: 'star' | 'snowflake';
+  // The phone browser bar's colour (<meta name="theme-color">).
+  themeColor: string;
 }
 
 export const LOOKS: Readonly<Record<LookId, Look>> = {
@@ -40,7 +50,14 @@ export const LOOKS: Readonly<Record<LookId, Look>> = {
     wheel: {
       viewBox: '-560 -600 1120 1160',
       ring: { stops: ['#ffe38a', '#d59a1a', '#a86b08'], innerEdge: '#7a4a00', outerLine: 'rgba(255,255,255,0.35)' },
-      lights: { style: 'marquee', count: 28, radius: 524, size: 11, colors: ['#ffb300'] },
+      lights: {
+        style: 'marquee',
+        count: 28,
+        radius: 524,
+        size: 11,
+        colors: ['#ffb300'],
+        mids: [{ at: '45%', color: '#ffe9a8' }],
+      },
       hub: { stops: ['#ff5a6a', '#b0122a'], stroke: '#f4c430', icon: '#ffd84d', iconAccent: '#b0122a' },
       pointer: { fill: '#ffd84d', stroke: '#7a4a00', glow: false },
       slices: SLICE_COLORS,
@@ -52,6 +69,7 @@ export const LOOKS: Readonly<Record<LookId, Look>> = {
     stampText: 'STOLEN!',
     uppercaseNames: true,
     namesIcon: 'star',
+    themeColor: '#5e0b17',
   },
   cozy: {
     id: 'cozy',
@@ -77,6 +95,7 @@ export const LOOKS: Readonly<Record<LookId, Look>> = {
     stampText: 'Stolen!',
     uppercaseNames: false,
     namesIcon: 'star',
+    themeColor: '#0f3828',
   },
   winter: {
     id: 'winter',
@@ -109,6 +128,7 @@ export const LOOKS: Readonly<Record<LookId, Look>> = {
     stampText: 'STOLEN!',
     uppercaseNames: false,
     namesIcon: 'snowflake',
+    themeColor: '#0d1846',
   },
 };
 
@@ -116,7 +136,17 @@ export const LOOKS: Readonly<Record<LookId, Look>> = {
 export const STEAL_OFF_WHEEL: WheelLook = {
   viewBox: '-560 -600 1120 1160',
   ring: { stops: ['#ffffff', '#c4c6d2', '#7d7f8c'], innerEdge: '#4a4c56', outerLine: 'rgba(255,255,255,0.35)' },
-  lights: { style: 'marquee', count: 28, radius: 524, size: 11, colors: ['#e0102a', '#cfd3e6'] },
+  lights: {
+    style: 'marquee',
+    count: 28,
+    radius: 524,
+    size: 11,
+    colors: ['#e0102a', '#cfd3e6'],
+    mids: [
+      { at: '45%', color: '#ff8a95' },
+      { at: '60%', color: '#f2f2ff' },
+    ],
+  },
   hub: { stops: ['#ff5a6a', '#b0122a'], stroke: '#f4c430', icon: '#ffd84d', iconAccent: '#b0122a' },
   pointer: { fill: '#ffd84d', stroke: '#7a4a00', glow: false },
   slices: STEAL_OFF_COLORS,
