@@ -78,6 +78,34 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.end-list--cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--u) * 0.7) calc(var(--u) * 1.2);
+}
+
+.end-list--cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--u) * 0.65) calc(var(--u) * 1);
+}
+
+.end-list--cols-5 .end-row {
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 0.85);
+  gap: calc(var(--u) * 0.7);
+}
+
+.end-list--cols-5 .end-gift {
+  font-size: calc(var(--u) * 1.35);
+  min-width: calc(var(--u) * 3.4);
+}
+
+.end-list--cols-5 .end-player {
+  font-size: calc(var(--u) * 1.25);
+}
+
+.end-list--cols-5 .end-steal {
+  font-size: calc(var(--u) * 0.92);
+}
+
 .end-row {
   display: flex;
   align-items: center;
@@ -173,28 +201,34 @@
 
   .end-list,
   .end-list--cols-1,
-  .end-list--cols-2 {
+  .end-list--cols-2,
+  .end-list--cols-4,
+  .end-list--cols-5 {
     grid-template-columns: 1fr;
     gap: 8px;
     padding-right: 0;
     overflow: visible;
   }
 
+  .end-list--cols-5 .end-row,
   .end-row {
     padding: 10px 14px;
     border-radius: 12px;
     gap: 12px;
   }
 
+  .end-list--cols-5 .end-gift,
   .end-gift {
     font-size: 18px;
     min-width: 44px;
   }
 
+  .end-list--cols-5 .end-player,
   .end-player {
     font-size: 16px;
   }
 
+  .end-list--cols-5 .end-steal,
   .end-steal {
     font-size: 12px;
   }

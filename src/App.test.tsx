@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect } from 'vitest';
 import { GAME_KEY } from './game/persistence';
+import { EndScreen } from './screens/end/EndScreen';
 import { memoryStorage, sequence, silentSound } from './test/fakes';
 import App from './App';
 
@@ -245,5 +246,31 @@ describe('App full-game flows', () => {
     expect(screen.getByRole('button', { name: 'Remove Ana' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove Ben' })).toBeInTheDocument();
     expect(screen.getByText(/2 players/)).toBeInTheDocument();
+  });
+
+  it('displays all 25 players in a 5-column grid on the end screen', () => {
+    const players = Array.from({ length: 25 }, (_, i) => `Player ${i + 1}`);
+    const claims = players.map((player, i) => ({
+      player,
+      gift: 25 - i,
+      ...(i === 0 ? { stoleFrom: 'Player 2' } : {}),
+    }));
+    const state = {
+      title: 'Big Party',
+      players,
+      namesWheel: [],
+      giftWheel: [],
+      claims,
+      nextGift: 26,
+      phase: { kind: 'over' as const },
+    };
+    const { container } = render(
+      <EndScreen state={state} sound={silentSound()} onNewGame={() => {}} />,
+    );
+    const rows = screen.getAllByTestId('result-row');
+    expect(rows).toHaveLength(25);
+    expect(rows[0]).toHaveTextContent('#1');
+    expect(rows[24]).toHaveTextContent('#25');
+    expect(container.querySelector('.end-list--cols-5')).toBeInTheDocument();
   });
 });

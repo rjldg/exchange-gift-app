@@ -32,7 +32,9 @@ export function EndScreen({ state, sound, onNewGame }: EndScreenProps) {
       ? ' end-list--cols-1'
       : sortedClaims.length <= 12
         ? ' end-list--cols-2'
-        : '';
+        : sortedClaims.length <= 20
+          ? ' end-list--cols-4'
+          : ' end-list--cols-5';
 
   return (
     <div className="stage end-stage">
