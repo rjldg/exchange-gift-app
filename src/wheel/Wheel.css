@@ -1,9 +1,29 @@
-@keyframes wheel-bulb-blink {
+@keyframes wheel-light-blink {
   0%, 49% {
     opacity: 1;
   }
   50%, 100% {
     opacity: 0.3;
+  }
+}
+
+@keyframes wheel-light-twinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes wheel-light-glimmer {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
   }
 }
 
@@ -29,25 +49,43 @@
   pointer-events: none;
 }
 
-.wheel-bulb {
-  animation: wheel-bulb-blink 1.1s infinite;
+/* Game Show marquee bulbs blink in two alternating halves. */
+.wheel-light--marquee {
+  animation: wheel-light-blink 1.1s infinite;
   filter: drop-shadow(0 0 8px rgb(var(--bulb-glow-rgb) / 0.95));
 }
 
-.wheel-bulb--alt {
+.wheel-light--marquee.wheel-light--alt {
   animation-delay: 0.55s;
 }
 
-.wheel-bulb--red {
+/* The steal-off's red and white chase lights glow in their own colours. */
+.wheel-svg[data-wheel='stealOff'] .wheel-light--marquee {
   filter: drop-shadow(0 0 8px rgb(var(--alarm-glow-rgb) / 0.95));
 }
 
-.wheel-bulb--white {
+.wheel-svg[data-wheel='stealOff'] .wheel-light--alt {
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+}
+
+.wheel-light--sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheel-light-twinkle 1.9s ease-in-out infinite;
+}
+
+/* String-light bulbs glow in the colour set on each bulb. */
+.wheel-light--string {
+  animation: wheel-light-glimmer 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px currentColor);
 }
 
 .wheel-pointer {
   filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.55));
+}
+
+.wheel-pointer--glow {
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.85)) drop-shadow(0 8px 8px rgba(0, 0, 0, 0.55));
 }
 
 .wheel-hub {
@@ -64,9 +102,18 @@
   filter: brightness(0.55) saturate(0.5);
 }
 
-.wheel-svg[data-lit='false'] .wheel-bulb {
+.wheel-svg[data-lit='false'] .wheel-glow {
+  opacity: 0.3;
+}
+
+.wheel-svg[data-lit='false'] .wheel-light {
+  animation-play-state: paused;
+  opacity: 0.35;
+  filter: none;
+}
+
+.wheel-svg[data-lit='false'] .wheel-light--marquee {
   animation: none;
   opacity: 0.4;
   fill: var(--bulb-dim);
-  filter: none;
 }

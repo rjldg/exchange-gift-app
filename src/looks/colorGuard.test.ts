@@ -5,7 +5,6 @@ const tsx = import.meta.glob(['/src/**/*.tsx', '!/src/**/*.test.tsx'], { query: 
 const ALLOWED = [
   '/src/looks/looks.css',
   '/src/looks/backdrops.css',
-  '/src/wheel/Wheel.tsx', // Task 3 removes this
 ];
 const NEUTRAL = new Set(['0,0,0', '255,255,255']);
 

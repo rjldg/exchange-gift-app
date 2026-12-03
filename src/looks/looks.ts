@@ -10,7 +10,7 @@ export type LightStyle = 'sparkle' | 'string' | 'marquee';
 
 export interface WheelLook {
   viewBox: string;
-  ring: { stops: readonly [string, string, string]; innerEdge: string; outerLine: string };
+  ring: { stops: readonly [string, string, string]; innerEdge: string; outerLine: string; glow?: string };
   lights: { style: LightStyle; count: number; radius: number; size: number; colors: readonly string[] };
   hub: { stops: readonly [string, string]; stroke: string; icon: string; iconAccent: string };
   pointer: { fill: string; stroke: string; glow: boolean };
@@ -85,7 +85,12 @@ export const LOOKS: Readonly<Record<LookId, Look>> = {
     wheel: {
       // Wider than the others to fit the string-light bulbs outside the ring.
       viewBox: '-610 -650 1220 1260',
-      ring: { stops: ['#ffffff', '#eef4ff', '#9db7ff'], innerEdge: '#9db7ff', outerLine: 'rgba(157,183,255,0.6)' },
+      ring: {
+        stops: ['#ffffff', '#eef4ff', '#9db7ff'],
+        innerEdge: '#9db7ff',
+        outerLine: 'rgba(157,183,255,0.6)',
+        glow: 'rgba(130,170,255,0.55)',
+      },
       lights: { style: 'string', count: 22, radius: 576, size: 15, colors: ['#ff4d6d', '#ffbe0b', '#2ec4b6', '#4361ee', '#9b5de5'] },
       hub: { stops: ['#ffffff', '#dfe8ff'], stroke: '#9db7ff', icon: '#4361ee', iconAccent: '#ff4d6d' },
       pointer: { fill: '#ffffff', stroke: '#9db7ff', glow: true },
