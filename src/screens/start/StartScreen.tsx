@@ -1,0 +1,249 @@
+import { useState, type ClipboardEvent, type FormEvent } from 'react';
+import { DEFAULT_TITLE, MAX_TITLE_LENGTH } from '../../game/engine';
+import { addNames, checkNewName, parseNameList } from '../../game/names';
+import type { SetupDraft } from '../../game/persistence';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import './StartScreen.css';
+
+export interface StartScreenProps {
+  initialTitle: string;
+  initialPlayers: string[];
+  canResume: boolean;
+  notice?: string | null;
+  onDraftChange: (draft: SetupDraft) => void;
+  onStart: (title: string, players: string[]) => void;
+  onResume: () => void;
+}
+
+export function StartScreen({
+  initialTitle,
+  initialPlayers,
+  canResume,
+  notice,
+  onDraftChange,
+  onStart,
+  onResume,
+}: StartScreenProps) {
+  const [title, setTitle] = useState(initialTitle);
+  const [players, setPlayers] = useState<string[]>(() => [...initialPlayers]);
+  const [inputValue, setInputValue] = useState('');
+  const [feedback, setFeedback] = useState<{ text: string; isError: boolean } | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmReplace, setConfirmReplace] = useState(false);
+
+  function updateDraft(nextTitle: string, nextPlayers: string[]) {
+    onDraftChange({ title: nextTitle, players: nextPlayers });
+  }
+
+  function handleTitleChange(nextTitle: string) {
+    const capped = nextTitle.slice(0, MAX_TITLE_LENGTH);
+    setTitle(capped);
+    updateDraft(capped, players);
+  }
+
+  function handleAddSubmit(e: FormEvent) {
+    e.preventDefault();
+    const check = checkNewName(inputValue, players);
+    if (!check.ok) {
+      setFeedback({ text: check.reason, isError: true });
+      return;
+    }
+    const nextPlayers = [...players, check.name];
+    setPlayers(nextPlayers);
+    setInputValue('');
+    setFeedback(null);
+    updateDraft(title, nextPlayers);
+  }
+
+  function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData('text');
+    if (!/\r|\n/.test(text)) {
+      return;
+    }
+    e.preventDefault();
+    const parsed = parseNameList(text);
+    const result = addNames(players, parsed);
+    setPlayers(result.players);
+    setInputValue('');
+    updateDraft(title, result.players);
+
+    const skippedPart =
+      result.skipped.length > 0
+        ? ` Skipped ${result.skipped.length} (already in or too long): ${result.skipped.map((s) => s.name).join(', ')}.`
+        : '';
+    setFeedback({
+      text: `Added ${result.added.length}.${skippedPart}`,
+      isError: false,
+    });
+  }
+
+  function handleRemovePlayer(name: string) {
+    const nextPlayers = players.filter((p) => p !== name);
+    setPlayers(nextPlayers);
+    setFeedback(null);
+    updateDraft(title, nextPlayers);
+  }
+
+  function handleConfirmClear() {
+    setPlayers([]);
+    setFeedback(null);
+    setConfirmClear(false);
+    updateDraft(title, []);
+  }
+
+  function doStart() {
+    const cleanTitle = title.trim() || DEFAULT_TITLE;
+    onStart(cleanTitle, players);
+  }
+
+  function handleStartClick() {
+    if (players.length < 2) return;
+    if (canResume) {
+      setConfirmReplace(true);
+    } else {
+      doStart();
+    }
+  }
+
+  const giftRange = players.length > 0 ? `1\u2013${players.length}` : '0';
+
+  return (
+    <div className="stage start-stage">
+      <div className="stage-beam stage-beam--left" aria-hidden="true" />
+      <div className="stage-beam stage-beam--right" aria-hidden="true" />
+      <div className="stage-floor" aria-hidden="true" />
+
+      <div className="canvas start-canvas">
+        <header className="start-top">
+          <div className="start-kicker">Set up your game</div>
+          <div className="start-titlebox">
+            <input
+              type="text"
+              className="start-title-input"
+              aria-label="Game title"
+              maxLength={MAX_TITLE_LENGTH}
+              placeholder={DEFAULT_TITLE}
+              value={title}
+              onChange={(e) => handleTitleChange(e.target.value)}
+            />
+            <span className="start-title-pen" aria-hidden="true">
+              &#9998;
+            </span>
+          </div>
+          <div className="start-hint">Tap the title to rename it</div>
+        </header>
+
+        {notice && (
+          <div className="notice-banner start-notice" role="status">
+            {notice}
+          </div>
+        )}
+
+        <main className="start-cards">
+          <section className="start-card start-players" aria-label="Players">
+            <div className="start-card-head">
+              <h2>PLAYERS</h2>
+              <div className="start-head-meta">
+                <span>{players.length} players</span>
+                <button
+                  type="button"
+                  className="start-clear-btn"
+                  disabled={players.length === 0}
+                  onClick={() => setConfirmClear(true)}
+                >
+                  Clear all
+                </button>
+              </div>
+            </div>
+
+            <form className="start-add-form" onSubmit={handleAddSubmit}>
+              <input
+                type="text"
+                className="start-add-input"
+                aria-label="Add a player"
+                placeholder="Type a name and press Enter, or paste a whole list"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onPaste={handlePaste}
+              />
+            </form>
+
+            {feedback && (
+              <p
+                className={`start-feedback${feedback.isError ? ' start-feedback--error' : ''}`}
+                role={feedback.isError ? 'alert' : 'status'}
+              >
+                {feedback.text}
+              </p>
+            )}
+
+            <div className="start-chips">
+              {players.map((name) => (
+                <span key={name} className="start-chip">
+                  <span className="start-chip-name">{name}</span>
+                  <button
+                    type="button"
+                    className="start-chip-remove"
+                    aria-label={`Remove ${name}`}
+                    onClick={() => handleRemovePlayer(name)}
+                  >
+                    &times;
+                  </button>
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <section className="start-card start-gifts" aria-label="Gifts">
+            <h2>GIFTS</h2>
+            <div className="start-gifts-range">{giftRange}</div>
+            <div className="start-gifts-sub">ONE PER PLAYER</div>
+            <p className="start-gifts-note">Write these numbers on the gifts before you start.</p>
+
+            <div className="start-cta-wrap">
+              <button
+                type="button"
+                className="btn-red start-btn"
+                disabled={players.length < 2}
+                onClick={handleStartClick}
+              >
+                START GAME
+              </button>
+              {players.length < 2 && (
+                <p className="start-helper">Add at least 2 players</p>
+              )}
+              {canResume && (
+                <button type="button" className="start-resume" onClick={onResume}>
+                  Resume the game in progress
+                </button>
+              )}
+            </div>
+          </section>
+        </main>
+      </div>
+
+      {confirmClear && (
+        <ConfirmDialog
+          title="Remove all players?"
+          body="You can paste a new list after."
+          confirmLabel="REMOVE ALL"
+          onConfirm={handleConfirmClear}
+          onCancel={() => setConfirmClear(false)}
+        />
+      )}
+
+      {confirmReplace && (
+        <ConfirmDialog
+          title="Start a new game?"
+          body="The game in progress will be lost."
+          confirmLabel="START NEW GAME"
+          onConfirm={() => {
+            setConfirmReplace(false);
+            doStart();
+          }}
+          onCancel={() => setConfirmReplace(false)}
+        />
+      )}
+    </div>
+  );
+}
