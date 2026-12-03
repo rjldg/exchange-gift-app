@@ -127,7 +127,7 @@ export function StartScreen({
               onChange={(e) => handleTitleChange(e.target.value)}
             />
             <span className="start-title-pen" aria-hidden="true">
-              &#9998;
+              ✎
             </span>
           </div>
           <div className="start-hint">Tap the title to rename it</div>

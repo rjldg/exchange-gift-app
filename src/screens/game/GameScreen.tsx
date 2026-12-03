@@ -200,7 +200,7 @@ export function GameScreen({
               className="btn-ghost game-nosteal-btn"
               onClick={() => onAction({ type: 'noSteal' })}
             >
-              NO STEAL &#9656; NEXT NAME
+              NO STEAL ▸ NEXT NAME
             </button>
           </>
         ) : (
@@ -209,7 +209,7 @@ export function GameScreen({
             className="btn-red game-results-btn"
             onClick={() => onAction({ type: 'noSteal' })}
           >
-            SEE RESULTS &#9656;
+            SEE RESULTS ▸
           </button>
         )}
       </div>

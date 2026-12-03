@@ -1,0 +1,150 @@
+/* Each look's colours and fonts. Game Show Stage is the base, so it also applies before a look is set. */
+:root,
+:root[data-look='gameshow'] {
+  --bg-top: #a3182b;
+  --bg-mid: #5e0b17;
+  --bg-bot: #1c0307;
+  --stage-bg: radial-gradient(130% 100% at 50% 0%, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
+  --page-bg: #1c0307;
+  --accent: #ffd84d;
+  --accent-rgb: 255 216 77;
+  --accent-dim: #f4c430;
+  --text: #fff4dc;
+  --text-rgb: 255 244 220;
+  --text-soft: #ffe9b0;
+  --text-soft-rgb: 255 233 176;
+  --kicker: #ffe9b0;
+  --headline: #ffd84d;
+  /* Game Show's stacked 3D text. Its offsets differ per element, so it is each element's own
+     fallback for --headline-shadow / --title-shadow, which only the other looks set. */
+  --text-depth-1: #b0122a;
+  --text-depth-2: #6d0a18;
+  --btn-bg: linear-gradient(180deg, #ff3b4f, #c5102a);
+  --btn-round-bg: radial-gradient(circle at 35% 30%, #ff5a6a, #c5102a);
+  --btn-text: #ffffff;
+  --btn-border: #ffd84d;
+  --btn-edge: #7a0816;
+  --btn-glow: 0 0 0 transparent;
+  --on-accent: #7a0816;
+  --tag-bg: linear-gradient(#c5102a, #7a0816);
+  --panel-bg: linear-gradient(#3a0610, #1c0307);
+  --panel-border: #ffd84d;
+  --toast-bg: linear-gradient(#2c050c, #160206);
+  --glass: rgba(0, 0, 0, 0.3);
+  --scrim-rgb: 12 1 4;
+  --font-display: 'Bungee', sans-serif;
+  --font-display-weight: 400;
+  --font-display-style: normal;
+  --font-ui: 'Bungee', sans-serif;
+  --font-ui-weight: 400;
+  --font-body: 'Montserrat', sans-serif;
+  --font-label-weight: 800;
+  --bulb-glow-rgb: 255 214 102;
+  --bulb-dim: #8a6a2a;
+}
+
+:root[data-look='cozy'] {
+  --bg-top: #1f6046;
+  --bg-mid: #0f3828;
+  --bg-bot: #061a10;
+  --stage-bg: radial-gradient(120% 95% at 28% 45%, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+  --page-bg: #061a10;
+  --accent: #e8c15a;
+  --accent-rgb: 232 193 90;
+  --accent-dim: #d4a73a;
+  --text: #f6ecd9;
+  --text-rgb: 246 236 217;
+  --text-soft: #f3e3b8;
+  --text-soft-rgb: 243 227 184;
+  --kicker: #e8c15a;
+  --headline: #f3d27a;
+  --headline-shadow: 0 0.07em 0.12em rgba(0, 0, 0, 0.45);
+  --title-shadow: 0 0.07em 0.12em rgba(0, 0, 0, 0.45);
+  --btn-bg: linear-gradient(180deg, #f7dc8a, #c9962c);
+  --btn-round-bg: radial-gradient(circle at 35% 30%, #f7dc8a, #c9962c);
+  --btn-text: #12382a;
+  --btn-border: #8a6a1c;
+  --btn-edge: #8a6a1c;
+  --btn-glow: 0 0 0 transparent;
+  --on-accent: #12382a;
+  --tag-bg: linear-gradient(#b3202a, #7a1219);
+  --panel-bg: linear-gradient(#0f3828, #061a10);
+  --panel-border: #d4a73a;
+  --toast-bg: linear-gradient(#0f3828, #061a10);
+  --glass: rgba(6, 26, 16, 0.55);
+  --scrim-rgb: 3 14 9;
+  /* Playfair is only for the title, headlines and the stamp; buttons and labels stay in Montserrat. */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display-weight: 900;
+  --font-display-style: italic;
+  --font-ui: 'Montserrat', sans-serif;
+  --font-ui-weight: 800;
+  --font-body: 'Montserrat', sans-serif;
+  --font-label-weight: 800;
+}
+
+:root[data-look='winter'] {
+  --bg-top: #050919;
+  --bg-mid: #0d1846;
+  --bg-bot: #1f2d6e;
+  --stage-bg: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+  --page-bg: #050919;
+  --accent: #ffd166;
+  --accent-rgb: 255 209 102;
+  --accent-dim: #9db7ff;
+  --text: #eef3ff;
+  --text-rgb: 238 243 255;
+  --text-soft: #dfe8ff;
+  --text-soft-rgb: 223 232 255;
+  --kicker: #ffd166;
+  --headline: #ffffff;
+  --headline-shadow: 0 0 0.38em rgba(140, 180, 255, 0.9), 0 0 0.1em rgba(255, 255, 255, 0.8);
+  --title-shadow: 0 0 0.6em rgba(140, 180, 255, 0.9);
+  --btn-bg: linear-gradient(135deg, #ff4d6d, #ff9f1c);
+  --btn-round-bg: linear-gradient(135deg, #ff4d6d, #ff9f1c);
+  --btn-text: #ffffff;
+  --btn-border: transparent;
+  --btn-edge: #b3304a;
+  --btn-glow: 0 0 1.1em rgba(255, 110, 90, 0.65);
+  --on-accent: #0d1846;
+  --tag-bg: linear-gradient(#1f2d6e, #0d1846);
+  --panel-bg: linear-gradient(#0d1846, #050919);
+  --panel-border: #9db7ff;
+  --toast-bg: linear-gradient(#0d1846, #050919);
+  --glass: rgba(5, 9, 25, 0.5);
+  --scrim-rgb: 2 4 14;
+  --font-display: 'Fredoka', sans-serif;
+  --font-display-weight: 700;
+  --font-display-style: normal;
+  --font-ui: 'Fredoka', sans-serif;
+  --font-ui-weight: 700;
+  --font-body: 'Fredoka', sans-serif;
+  --font-label-weight: 600;
+}
+
+/* The same in every look: the steal alarm, the STEAL! button, warnings and the danger menu item. */
+:root {
+  --alarm: #ff2d3f;
+  --alarm-rgb: 255 45 63;
+  --alarm-deep: #c5102a;
+  --alarm-deep-rgb: 197 16 42;
+  --alarm-edge: #7a0816;
+  --alarm-shadow: #6d0a18;
+  --alarm-glow-rgb: 255 60 80;
+  --alarm-scrim: rgba(18, 2, 5, 0.56);
+  --alarm-flash: radial-gradient(60% 70% at 50% 45%, rgba(255, 40, 60, 0.55), rgba(120, 0, 15, 0.2) 60%, transparent);
+  --alarm-siren: conic-gradient(
+    from 0deg,
+    rgba(255, 50, 60, 0),
+    rgba(255, 50, 60, 0.55) 10%,
+    rgba(255, 50, 60, 0) 22%,
+    rgba(255, 210, 80, 0) 50%,
+    rgba(255, 210, 80, 0.5) 60%,
+    rgba(255, 210, 80, 0) 72%
+  );
+  --steal-ring: #ffd84d;
+  --steal-ink: #111111;
+  --alert-text: #ff9aa6;
+  --danger-rgb: 255 59 79;
+  --danger-text: #ffb3bc;
+}
